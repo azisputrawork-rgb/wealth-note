@@ -1,38 +1,50 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WealthNote</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f6;--card:#fff;--ink:#14213d;--mut:#5d6b82;--line:#d5dde8;--in:#0f7b6c;--out:#b3405a;--gold:#c9921e}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1728;--card:#18233a;--ink:#e8edf6;--mut:#9aa8c0;--line:#2c3a57;--in:#45c2ac;--out:#ee7f98;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:960px;margin:auto;padding:16px}header{background:#14213d;color:#fff;border-radius:16px;padding:24px;border-bottom:6px solid var(--gold)}
-h1{margin:0;font-size:18px}#total{font-size:clamp(32px,8vw,56px);font-weight:800}h2{font-size:20px;margin:32px 0 8px}
-section{background:var(--card);border-radius:12px;padding:16px;overflow-x:auto}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
-input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}
-button{cursor:pointer}button.on,.pri{background:var(--gold);border-color:var(--gold);color:#14213d;font-weight:600}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;border-bottom:1px solid var(--line);white-space:nowrap}
-.income{color:var(--in)}.expense{color:var(--out)}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+:root{--card:#ffffff0d;--ink:#eef5f3;--mut:#93a8a2;--line:#ffffff18;--teal:#3fae93;--vio:#8b7af0;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.5 Poppins,sans-serif;background:radial-gradient(900px 700px at 100% 0,#1d5746,transparent),radial-gradient(700px 600px at 0 50%,#143a30,transparent),#121615;background-attachment:fixed}
+main{max-width:1240px;margin:auto;padding:20px 20px 40px 92px}
+nav{position:fixed;left:18px;top:110px;display:grid;gap:6px;background:var(--card);padding:6px;border-radius:40px}
+nav a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);text-decoration:none;font-size:20px}nav a:hover,nav a:focus{background:#fff;color:#14604c}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}.top b{font-size:18px;font-weight:500}.top b::before{content:"";display:inline-block;width:22px;height:22px;margin-right:10px;vertical-align:-4px;border-radius:7px;background:linear-gradient(135deg,var(--teal),var(--vio))}
+h1{font-size:34px;font-weight:400;margin:18px 0 12px}h2{font-size:18px;font-weight:500;margin:0 0 12px}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.col{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+section{background:var(--card);border-radius:24px;padding:20px;overflow-x:auto;min-width:0}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.stat b{display:block;font-size:26px;font-weight:500}.stat small,small{color:var(--mut)}.badge{float:right;background:var(--teal);color:#fff;border-radius:20px;padding:5px 14px}.badge.v{background:var(--vio)}
+.hero{background:linear-gradient(140deg,#48b598,#1d6350);border-radius:24px;padding:24px}#total{font-size:clamp(26px,3vw,36px);font-weight:700;overflow-wrap:anywhere}#kat{font-size:12px;opacity:.85}
+input,select,button{font:inherit;color:var(--ink);background:#ffffff10;border:1px solid transparent;border-radius:30px;padding:10px 16px;min-width:0;max-width:100%}
+option{background:#17241f}button{cursor:pointer}button.on,.pri{background:var(--teal);color:#fff}:focus-visible{outline:2px solid var(--vio)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--mut)}
+.income{color:#62d6b8}.expense{color:#b3a6ff}.scroll{max-height:260px;overflow:auto}
+.row{display:flex;gap:12px;align-items:center;padding:9px 0;flex-wrap:wrap}.row i{width:40px;height:40px;flex:none;border-radius:50%;background:#3fae9333;display:grid;place-items:center;font-style:normal}.row span{flex:1;min-width:110px}.row small{display:block;font-size:12px}.row button{padding:3px 12px;font-size:12px}
+.donut{position:relative;max-width:210px;margin:auto}#mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:500;pointer-events:none}
+#leg .row{padding:4px 0}#leg i{width:10px;height:10px}#leg strong{font-size:16px}
 body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
-</style></head><body><main>
-<header><h1>WealthNote</h1><div id="total">Memuat…</div><div id="kat"></div></header>
-<p class="g"><span id="login" class="g"><input id="pw" type="password" placeholder="Password untuk edit"><button id="masuk">Buka mode edit</button></span><button id="keluar" class="adm">Kunci lagi</button></p>
-
-<div class="adm"><h2>Catat transaksi</h2><section>
+@media(max-width:900px){main{padding:14px}nav{display:none}.layout{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+</style></head><body><nav><a href="#atas" title="Beranda">⌂</a><a href="#arus" title="Arus kas">▥</a><a href="#dompet" title="Wallet">▣</a><a href="#riwayat" title="Riwayat">≡</a></nav><main id="atas">
+<div class="top"><b>WealthNote</b><div><span id="login"><input id="pw" type="password" placeholder="Password untuk edit"> <button id="masuk" class="pri">Buka mode edit</button></span><button id="keluar" class="adm">Kunci lagi</button></div></div>
+<h1>Dashboard keuangan</h1>
+<div class="layout"><div class="col">
+<div class="tabs" id="per" style="margin:0"><button data-v="d">Harian</button><button data-v="w">Mingguan</button><button data-v="m" class="on">Bulanan</button><button data-v="y">Tahunan</button></div>
+<section id="arus"><h2>Arus kas</h2><div style="height:260px"><canvas id="bar"></canvas></div><p id="tren"></p><div class="scroll"><table id="sum"></table></div></section>
+<div class="duo"><section><h2>Alokasi aset</h2><div class="donut"><canvas id="pie"></canvas><div id="mid"></div></div><div id="leg"></div></section>
+<div class="col"><section class="stat" id="sin"></section><section class="stat" id="sout"></section></div></div>
+</div>
+<div class="col side">
+<div class="hero"><small style="color:#fff">Total saldo</small><div id="total">Memuat…</div><div id="kat"></div></div>
+<section class="adm"><h2>Catat transaksi</h2>
 <div class="tabs" id="tipe"><button data-v="expense" class="on">Pengeluaran</button><button data-v="income">Pemasukan</button><button data-v="transfer">Transfer</button></div>
 <div class="g"><input id="tgl" type="date"><input id="nom" type="number" min="1" inputmode="numeric" placeholder="Nominal (Rp)">
 <input id="cat" list="cats" placeholder="Kategori (pilih / ketik baru)"><datalist id="cats"></datalist>
 <select id="dari" aria-label="Wallet"></select><select id="ke" aria-label="Wallet tujuan" hidden></select>
-<input id="note" placeholder="Catatan"><button id="simpan" class="pri">Simpan transaksi</button></div></section></div>
-
-<h2>Ringkasan arus kas</h2><section>
-<div class="tabs" id="per"><button data-v="d">Harian</button><button data-v="w">Mingguan</button><button data-v="m" class="on">Bulanan</button><button data-v="y">Tahunan</button></div>
-<p id="tren"></p><canvas id="bar" height="140"></canvas><table id="sum"></table></section>
-
-<h2>Alokasi aset</h2><section><div style="max-width:360px;margin:auto"><canvas id="pie"></canvas></div></section>
-
-<h2>Wallet</h2><section><table id="wal"></table>
-<div class="g adm" style="margin-top:12px"><input id="wn" placeholder="Nama wallet baru"><input id="ws" type="number" placeholder="Saldo awal"><select id="wk"></select><button id="wadd">Tambah wallet</button></div></section>
-
-<h2>Riwayat transaksi</h2><section><input id="cari" placeholder="Cari catatan, kategori, wallet"><table id="his"></table><button id="more">Tampilkan lebih banyak</button></section>
+<input id="note" placeholder="Catatan"><button id="simpan" class="pri">Simpan transaksi</button></div></section>
+<section id="dompet"><h2>Wallet</h2><div id="wal"></div>
+<div class="g adm" style="margin-top:12px"><input id="wn" placeholder="Nama wallet baru"><input id="ws" type="number" placeholder="Saldo awal"><select id="wk"></select><button id="wadd" class="pri">Tambah wallet</button></div></section>
+</div></div>
+<section id="riwayat" style="margin-top:20px"><h2>Riwayat transaksi</h2><input id="cari" placeholder="Cari catatan, kategori, wallet"><table id="his"></table><button id="more">Tampilkan lebih banyak</button></section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -40,7 +52,7 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 // ISI DUA BARIS INI (lihat PANDUAN.md)
 const SUPABASE_URL = 'https://yfyyjolpkjaxmjwkctbo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_8mPni1GZSjKYGoSYzjVs-g_soJa2Wg-';
-const EMAIL = 'azisputrawork@gmail.com';
+const EMAIL = 'admin@wealthnote.app';
 
 const $=id=>document.getElementById(id), KAT=['Cash','BTC','Dana Darurat','ETF SPY'];
 const rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
@@ -67,21 +79,34 @@ function render(){
   const tot=W.reduce((a,w)=>a+w.saldo,0), per_k=KAT.map(k=>W.filter(w=>w.kategori===k).reduce((a,w)=>a+w.saldo,0));
   $('total').textContent=rp(tot);
   $('kat').textContent=KAT.map((k,i)=>`${k} ${tot?(per_k[i]/tot*100).toFixed(1):0}%`).join(', ');
+  const C=['#8b7af0','#dcff85','#3fae93','#f29bb4'], pct=v=>(tot?v/tot*100:0).toFixed(1)+'%';
+  Chart.defaults.color='#93a8a2';Chart.defaults.font.family='Poppins';
   pie?.destroy();
-  pie=new Chart($('pie'),{type:'pie',data:{labels:KAT,datasets:[{data:per_k,backgroundColor:['#3b6fb6','#e08a1e','#0f7b6c','#8a5bb5']}]},
-    options:{plugins:{tooltip:{callbacks:{label:c=>`${rp(c.raw)} (${(c.raw/tot*100).toFixed(1)}%)`}}}}});
-
+  pie=new Chart($('pie'),{type:'doughnut',data:{labels:KAT,datasets:[{data:per_k,backgroundColor:C,borderWidth:0,borderRadius:12,spacing:4}]},
+    options:{cutout:'72%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${rp(c.raw)} (${pct(c.raw)})`}}}}});
+  $('mid').innerHTML=`${(tot/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})} jt<br><small>Total aset</small>`;
+  $('leg').innerHTML=KAT.map((k,i)=>`<div class="row"><i style="background:${C[i]}"></i><span>${k}<small>${rp(per_k[i])}</small></span><strong>${pct(per_k[i])}</strong></div>`).join('');
   const g={};
   T.forEach(t=>{if(t.tipe==='transfer')return;const k=key(t.tanggal);(g[k]??={income:0,expense:0})[t.tipe]+=t.nominal});
   const ks=Object.keys(g).sort(), last=ks.slice(-(per==='d'?30:12));
   bar?.destroy();
-  bar=new Chart($('bar'),{type:'line',data:{labels:last,datasets:[['income','Pemasukan','#0f9b86'],['expense','Pengeluaran','#c94c68']].map(([f,l,c])=>({label:l,data:last.map(k=>g[k][f]),borderColor:c,backgroundColor:c,tension:.2}))}});
+  const garis=c=>{const p=document.createElement('canvas');p.width=p.height=8;const x=p.getContext('2d');x.strokeStyle=c;x.lineWidth=2.5;x.beginPath();x.moveTo(-2,-2);x.lineTo(10,10);x.moveTo(6,-2);x.lineTo(10,2);x.moveTo(-2,6);x.lineTo(2,10);x.stroke();return x.createPattern(p,'repeat')};
+  bar=new Chart($('bar'),{type:'bar',data:{labels:last,datasets:[['income','Pemasukan','#3fae93'],['expense','Pengeluaran','#8b7af0']].map(([f,l,c])=>{const p=garis(c);return{label:l,data:last.map(k=>g[k][f]),backgroundColor:last.map((_,i)=>i===last.length-1?c:p),borderRadius:10,borderSkipped:false}})},
+    options:{maintainAspectRatio:false,plugins:{legend:{labels:{generateLabels:ch=>ch.data.datasets.map((d,i)=>({text:d.label,fillStyle:d.backgroundColor.at(-1),fontColor:'#93a8a2',lineWidth:0,datasetIndex:i,hidden:!ch.isDatasetVisible(i)}))}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${rp(c.raw)}`}}},scales:{x:{grid:{display:false}},y:{grid:{display:false},ticks:{callback:v=>v/1e6+' jt'}}}}});
   const now=key(iso(new Date())), done=ks.filter(k=>k<now), [a,b]=done.slice(-2);
   const cmp=(f,l)=>{const x=g[a][f],y=g[b][f];return `${l} ${y>x?'naik':y<x?'turun':'tetap'}${x?' '+Math.abs((y-x)/x*100).toFixed(1)+'%':''}`};
   $('tren').textContent=b?`${b} dibanding ${a}: ${cmp('income','pemasukan')}, ${cmp('expense','pengeluaran')}.`:'Data belum cukup untuk melihat tren.';
   $('sum').innerHTML='<tr><th>Periode<th>Pemasukan<th>Pengeluaran<th>Selisih</tr>'+[...last].reverse().map(k=>`<tr><td>${k}<td class="income">${rp(g[k].income)}<td class="expense">${rp(g[k].expense)}<td>${rp(g[k].income-g[k].expense)}</tr>`).join('');
 
-  $('wal').innerHTML='<tr><th>Wallet<th>Kategori<th>Saldo<th class="adm"></tr>'+W.map(w=>`<tr><td>${esc(w.name)}<td>${esc(w.kategori)}<td>${rp(w.saldo)}<td class="adm"><button data-edit="${w.id}">Edit</button> <button data-del="${w.id}">Hapus</button></tr>`).join('');
+  const prev=new Date();
+  if(per==='d')prev.setDate(prev.getDate()-1);else if(per==='w')prev.setDate(prev.getDate()-7);else if(per==='m')prev.setMonth(prev.getMonth()-1,1);else prev.setFullYear(prev.getFullYear()-1);
+  const nm={d:'hari',w:'minggu',m:'bulan',y:'tahun'}[per], cur=g[key(iso(new Date()))]||{income:0,expense:0}, old=g[key(iso(prev))];
+  for(const [id,f,l,cl] of [['sin','income','Pemasukan',''],['sout','expense','Pengeluaran','v']]){
+    const x=old?.[f], d=x?(cur[f]-x)/x*100:null;
+    $(id).innerHTML=`<h2>${l}</h2>${d===null?'':`<span class="badge ${cl}">${d>0?'+':''}${d.toFixed(0)}%</span>`}<b>${rp(cur[f])}</b><small>${nm} ini, dibanding ${nm} lalu</small>`;
+  }
+
+  $('wal').innerHTML=W.map(w=>`<div class="row"><i>${esc(w.name[0])}</i><span>${esc(w.name)}<small>${esc(w.kategori)}</small></span><b>${rp(w.saldo)}</b><div class="adm"><button data-edit="${w.id}">Edit</button> <button data-del="${w.id}">Hapus</button></div></div>`).join('');
   for(const id of ['dari','ke']){const v=$(id).value;$(id).innerHTML=opt(W.map(w=>w.name));if(v)$(id).value=v}
   cats();history();
 }
