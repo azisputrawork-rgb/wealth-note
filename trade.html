@@ -1,0 +1,110 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WealthTrade</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--card:#ffffff0d;--ink:#eef5f3;--mut:#93a8a2;--line:#ffffff18;--teal:#3fae93;--vio:#8b7af0;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.5 Poppins,sans-serif;background:radial-gradient(900px 700px at 100% 0,#1d5746,transparent),radial-gradient(700px 600px at 0 50%,#143a30,transparent),#121615;background-attachment:fixed}
+main{max-width:1240px;margin:auto;padding:20px 20px 40px 92px}
+nav{position:fixed;left:18px;top:110px;display:grid;gap:6px;background:var(--card);padding:6px;border-radius:40px}
+nav a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);text-decoration:none;font-size:20px}nav a:hover,nav a:focus{background:#fff;color:#14604c}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}.top b{font-size:18px;font-weight:500}.top b::before{content:"";display:inline-block;width:22px;height:22px;margin-right:10px;vertical-align:-4px;border-radius:7px;background:linear-gradient(135deg,var(--teal),var(--vio))}
+h1{font-size:34px;font-weight:400;margin:18px 0 12px}h2{font-size:18px;font-weight:500;margin:0 0 12px}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.col{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+section{background:var(--card);border-radius:24px;padding:20px;overflow-x:auto;min-width:0}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.stat b{display:block;font-size:26px;font-weight:500}.stat small,small{color:var(--mut)}.badge{float:right;background:var(--teal);color:#fff;border-radius:20px;padding:5px 14px}.badge.v{background:var(--vio)}
+.hero{background:linear-gradient(140deg,#48b598,#1d6350);border-radius:24px;padding:24px}#total{font-size:clamp(26px,3vw,36px);font-weight:700;overflow-wrap:anywhere}#kat{font-size:12px;opacity:.85}
+input,select,button{font:inherit;color:var(--ink);background:#ffffff10;border:1px solid transparent;border-radius:30px;padding:10px 16px;min-width:0;max-width:100%}
+option{background:#17241f}button{cursor:pointer}button.on,.pri{background:var(--teal);color:#fff}:focus-visible{outline:2px solid var(--vio)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--mut)}
+.income{color:#62d6b8}.expense{color:#b3a6ff}.scroll{max-height:260px;overflow:auto}
+.row{display:flex;gap:12px;align-items:center;padding:9px 0;flex-wrap:wrap}.row i{width:40px;height:40px;flex:none;border-radius:50%;background:#3fae9333;display:grid;place-items:center;font-style:normal}.row span{flex:1;min-width:110px}.row small{display:block;font-size:12px}.row button{padding:3px 12px;font-size:12px}
+.donut{position:relative;max-width:210px;margin:auto}#mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:500;pointer-events:none}
+#leg .row{padding:4px 0}#leg i{width:10px;height:10px}#leg strong{font-size:16px}
+body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
+@media(max-width:900px){main{padding:14px}nav{display:none}.layout{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+.geser{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:6px 2px}.diseret{background:#3fae9333;border-radius:14px}
+.top a{color:var(--ink)}.hero b{font-size:20px}main{padding-left:20px}@media(max-width:900px){main{padding:14px}}
+</style></head><body><main>
+<div class="top"><b>WealthTrade</b><a href="index.html">Buka WealthNote</a><div><span id="login"><input id="pw" type="password" placeholder="Password untuk edit"> <button id="masuk" class="pri">Buka mode edit</button></span><button id="keluar" class="adm">Kunci lagi</button></div></div>
+<h1>Portofolio DCA</h1>
+<div class="layout"><div class="col">
+<div class="hero"><small style="color:#fff">Nilai investasi sekarang</small><div id="total">Memuat…</div><div id="pl"></div></div>
+<section><h2>Aset</h2><div id="aset"></div></section>
+<section><h2>Nilai dan modal dari waktu ke waktu</h2><div style="height:260px"><canvas id="grafik"></canvas></div></section>
+</div><div class="col">
+<section class="adm"><h2>Catat top up</h2><div class="g"><select id="jenis"><option value="in">Top up</option><option value="out">Tarik / jual</option></select><input id="tgl" type="date"><select id="as" aria-label="Aset"></select><select id="src" aria-label="Wallet sumber atau tujuan dana"></select><input id="nom" type="number" min="1" placeholder="Nominal (Rp)"><input id="note" placeholder="Catatan"><button id="simpan" class="pri">Simpan</button></div><small>Wallet kedua adalah sumber dana (atau tujuan saat tarik). Saldonya ikut berubah di WealthNote.</small></section>
+<section><h2>Top up per bulan</h2><div class="scroll"><table id="bulan"></table></div></section>
+<section><h2>Riwayat</h2><div class="scroll"><table id="his"></table></div></section>
+</div></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = 'https://yfyyjolpkjaxmjwkctbo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_8mPni1GZSjKYGoSYzjVs-g_soJa2Wg-';
+const EMAIL='admin@wealthnote.app';
+const $=id=>document.getElementById(id), rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let db,W=[],A=[],T=[],L=[],chart,timer;
+async function semua(tabel){
+  const all=[];
+  for(let i=0;;i+=1000){const r=await db.from(tabel).select().order('tanggal').order('id').range(i,i+999);if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)return all}
+}
+async function load(){
+  try{
+    const w=await db.from('wallets').select().order('urutan').order('id');if(w.error)throw w.error;
+    [T,L]=await Promise.all([semua('transactions'),semua('nilai_log')]);W=w.data;render();
+  }catch(e){$('total').textContent='Gagal memuat';$('pl').textContent=e.message}
+}
+const arus=n=>T.filter(t=>t.tipe==='transfer'&&t.affects).reduce((s,t)=>s+(t.tujuan===n?t.nominal:0)-(t.wallet===n?t.nominal:0),0);
+const modal=a=>a.modal_awal==null?null:a.modal_awal+arus(a.name);
+const untung=(v,m)=>m==null?'Modal belum diisi':`<span class="${v<m?'expense':'income'}">${v<m?'Rugi −':'Untung +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</span>`;
+function render(){
+  A=W.filter(w=>['BTC','ETF SPY'].includes(w.kategori));
+  const nama=A.map(a=>a.name), tot=A.reduce((s,a)=>s+a.saldo,0), isi=A.filter(a=>modal(a)!=null);
+  const m=isi.reduce((s,a)=>s+modal(a),0), v=isi.reduce((s,a)=>s+a.saldo,0);
+  $('total').textContent=rp(tot);
+  $('pl').innerHTML=isi.length?`<b>Modal ${rp(m)}</b><br><b>${v<m?'Rugi −':'Untung +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</b>${isi.length<A.length?'<br><small>Hanya aset yang modalnya sudah diisi</small>':''}`:'Isi modal tiap aset untuk melihat untung rugi.';
+  $('aset').innerHTML=A.map(a=>`<div class="row"><i>${esc(a.name[0])}</i><span>${esc(a.name)}<small>${esc(a.kategori)}, porsi ${tot?(a.saldo/tot*100).toFixed(1):0}%</small><small>${modal(a)==null?'':'Modal '+rp(modal(a))}</small></span><div style="text-align:right"><b>${rp(a.saldo)}</b><small>${untung(a.saldo,modal(a))}</small></div><div class="adm"><button data-nilai="${a.id}">Update nilai</button> <button data-modal="${a.id}">Atur modal</button></div></div>`).join('');
+  const dulu=[$('as').value,$('src').value];
+  $('as').innerHTML=nama.map(x=>`<option>${esc(x)}</option>`).join('');
+  $('src').innerHTML=W.filter(w=>!nama.includes(w.name)).map(w=>`<option>${esc(w.name)}</option>`).join('');
+  if(dulu[0])$('as').value=dulu[0];if(dulu[1])$('src').value=dulu[1];
+  const R=T.filter(t=>t.tipe==='transfer'&&(nama.includes(t.tujuan)||nama.includes(t.wallet))),bln={};
+  R.forEach(t=>{if(nama.includes(t.tujuan)&&!nama.includes(t.wallet))bln[t.tanggal.slice(0,7)]=(bln[t.tanggal.slice(0,7)]||0)+t.nominal});
+  $('bulan').innerHTML=Object.entries(bln).sort().reverse().map(([k,x])=>`<tr><td>${k}<td>${rp(x)}</tr>`).join('')||'<tr><td>Belum ada top up.</tr>';
+  $('his').innerHTML=[...R].reverse().slice(0,100).map(t=>`<tr><td>${t.tanggal}<td>${rp(t.nominal)}<td>${esc(t.wallet)} ke ${esc(t.tujuan)}<td>${esc(t.note)}<td class="adm">${t.affects?`<button data-hapus="${t.id}">Hapus</button>`:''}</tr>`).join('')||'<tr><td>Belum ada riwayat.</tr>';
+  const tg=[...new Set(L.map(l=>l.tanggal))],akhir={};
+  const titik=tg.map(d=>{L.filter(l=>l.tanggal===d&&nama.includes(l.wallet)&&l.modal!=null).forEach(l=>akhir[l.wallet]=l);const x=Object.values(akhir);return[x.reduce((s,l)=>s+l.nilai,0),x.reduce((s,l)=>s+l.modal,0)]});
+  chart?.destroy();Chart.defaults.color='#93a8a2';
+  chart=new Chart($('grafik'),{type:'line',data:{labels:tg,datasets:[['Nilai','#3fae93'],['Modal','#8b7af0']].map(([l,c],i)=>({label:l,data:titik.map(p=>p[i]),borderColor:c,backgroundColor:c,tension:.25}))},options:{maintainAspectRatio:false}});
+}
+async function cek(q){const{error,data}=await q.select();if(error||!data.length){alert('Gagal: '+(error?.message||'tidak ada akses'));return false}return true}
+const angka=(judul,awal)=>{const x=prompt(judul,awal);if(x===null)return null;const s=x.replace(/[.\s]|Rp/g,'');if(/^\d+$/.test(s))return +s;alert('Isi angka saja.');return null};
+document.body.addEventListener('click',async e=>{
+  const{nilai,modal:md,hapus}=e.target.dataset;
+  if(hapus){if(confirm('Hapus catatan ini? Saldo wallet dikembalikan.')&&await cek(db.from('transactions').delete().eq('id',hapus)))load();return}
+  const a=A.find(a=>a.id==(nilai||md));if(!a)return;
+  let v=a.saldo,m=modal(a),ubah;
+  if(nilai){v=angka(`Nilai ${a.name} sekarang (Rp)`,v);if(v===null)return;ubah={saldo:v}}
+  else{m=angka(`Total modal yang sudah kamu setor ke ${a.name} sampai sekarang (Rp)`,m??'');if(m===null)return;ubah={modal_awal:m-arus(a.name)}}
+  if(await cek(db.from('wallets').update(ubah).eq('id',a.id))){await cek(db.from('nilai_log').upsert({tanggal:iso(new Date()),wallet:a.name,nilai:v,modal:m},{onConflict:'wallet,tanggal'}));load()}
+});
+$('simpan').onclick=async()=>{
+  const n=Math.round(+$('nom').value),x=$('as').value,y=$('src').value,keluar=$('jenis').value==='out';
+  if(!(n>0)||!x||!y||!$('tgl').value)return alert('Isi tanggal, aset, wallet, dan nominal.');
+  $('simpan').disabled=true;
+  if(await cek(db.from('transactions').insert({tanggal:$('tgl').value,tipe:'transfer',nominal:n,wallet:keluar?x:y,tujuan:keluar?y:x,note:$('note').value}))){$('nom').value=$('note').value='';await load()}
+  $('simpan').disabled=false;
+};
+$('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Password salah.')};
+$('keluar').onclick=()=>db.auth.signOut();
+$('tgl').value=iso(new Date());
+db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+db.auth.onAuthStateChange((_,s)=>document.body.classList.toggle('admin',s?.user.email===EMAIL));
+const reload=()=>{clearTimeout(timer);timer=setTimeout(load,400)};
+db.channel('live-trade').on('postgres_changes',{event:'*',schema:'public'},reload).subscribe();
+load();
+</script></body></html>
