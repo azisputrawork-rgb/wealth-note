@@ -24,6 +24,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;bord
 #leg .row{padding:4px 0}#leg i{width:10px;height:10px}#leg strong{font-size:16px}
 body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 @media(max-width:900px){main{padding:14px}nav{display:none}.layout{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+.geser{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:6px 2px}.sortable-ghost{opacity:.35}
 </style></head><body><nav><a href="#atas" title="Beranda">⌂</a><a href="#arus" title="Arus kas">▥</a><a href="#dompet" title="Wallet">▣</a><a href="#riwayat" title="Riwayat">≡</a></nav><main id="atas">
 <div class="top"><b>WealthNote</b><div><span id="login"><input id="pw" type="password" placeholder="Password untuk edit"> <button id="masuk" class="pri">Buka mode edit</button></span><button id="keluar" class="adm">Kunci lagi</button></div></div>
 <h1>Dashboard keuangan</h1>
@@ -48,11 +49,12 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
 // ISI DUA BARIS INI (lihat PANDUAN.md)
 const SUPABASE_URL = 'https://yfyyjolpkjaxmjwkctbo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_8mPni1GZSjKYGoSYzjVs-g_soJa2Wg-';
-const EMAIL = 'azisputrawork@gmail.com';
+const EMAIL = 'admin@wealthnote.app';
 
 const $=id=>document.getElementById(id), KAT=['Cash','BTC','Dana Darurat','ETF SPY'];
 const rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
@@ -62,7 +64,7 @@ let db,W=[],T=[],tipe='expense',per='m',lim=30,bar,pie,timer;
 const opt=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
 
 async function load(){
-  const w=await db.from('wallets').select().order('id');
+  const w=await db.from('wallets').select().order('urutan').order('id');
   let all=[],e=w.error;
   for(let i=0;!e;i+=1000){
     const r=await db.from('transactions').select().order('tanggal',{ascending:false}).order('id',{ascending:false}).range(i,i+999);
@@ -106,7 +108,7 @@ function render(){
     $(id).innerHTML=`<h2>${l}</h2>${d===null?'':`<span class="badge ${cl}">${d>0?'+':''}${d.toFixed(0)}%</span>`}<b>${rp(cur[f])}</b><small>${nm} ini, dibanding ${nm} lalu</small>`;
   }
 
-  $('wal').innerHTML=W.map(w=>`<div class="row"><i>${esc(w.name[0])}</i><span>${esc(w.name)}<small>${esc(w.kategori)}</small></span><b>${rp(w.saldo)}</b><div class="adm"><button data-edit="${w.id}">Edit</button> <button data-del="${w.id}">Hapus</button></div></div>`).join('');
+  $('wal').innerHTML=W.map(w=>`<div class="row" data-id="${w.id}"><b class="geser adm" title="Geser untuk mengurutkan">⠿</b><i>${esc(w.name[0])}</i><span>${esc(w.name)}<small>${esc(w.kategori)}</small></span><b>${rp(w.saldo)}</b><div class="adm"><button data-edit="${w.id}">Edit</button> <button data-del="${w.id}">Hapus</button></div></div>`).join('');
   for(const id of ['dari','ke']){const v=$(id).value;$(id).innerHTML=opt(W.map(w=>w.name));if(v)$(id).value=v}
   cats();history();
 }
@@ -144,6 +146,12 @@ document.body.addEventListener('click',e=>{
     run(db.from('wallets').update({name,saldo:+saldo,kategori}).eq('id',edit));
   }
 });
+new Sortable($('wal'),{handle:'.geser',animation:150,onEnd:async()=>{
+  const ids=[...$('wal').children].map(el=>+el.dataset.id);
+  const hasil=await Promise.all(ids.map((id,i)=>db.from('wallets').update({urutan:i}).eq('id',id).select()));
+  if(hasil.some(r=>r.error||!r.data.length))alert('Gagal menyimpan urutan.');
+  await load();
+}});
 $('cari').oninput=()=>{lim=30;history()};$('more').onclick=()=>{lim+=50;history()};
 $('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Password salah atau akun belum dibuat.')};
 $('keluar').onclick=()=>db.auth.signOut();
