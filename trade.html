@@ -31,10 +31,10 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 <h1>Portofolio DCA</h1>
 <div class="layout"><div class="col">
 <div class="hero"><small style="color:#fff">Nilai investasi sekarang</small><div id="total">Memuat…</div><div id="pl"></div></div>
-<section><h2>Aset</h2><div id="aset"></div></section>
+<section><h2>Aset</h2><div id="aset"></div><button id="tambah" class="adm">Tambah aset</button></section>
 <section><h2>Nilai dan modal dari waktu ke waktu</h2><div style="height:260px"><canvas id="grafik"></canvas></div></section>
 </div><div class="col">
-<section class="adm"><h2>Catat top up</h2><div class="g"><select id="jenis"><option value="in">Top up</option><option value="out">Tarik / jual</option></select><input id="tgl" type="date"><select id="as" aria-label="Aset"></select><select id="src" aria-label="Wallet sumber atau tujuan dana"></select><input id="nom" type="number" min="1" placeholder="Nominal (Rp)"><input id="note" placeholder="Catatan"><button id="simpan" class="pri">Simpan</button></div><small>Wallet kedua adalah sumber dana (atau tujuan saat tarik). Saldonya ikut berubah di WealthNote.</small></section>
+<section class="adm"><h2>Catat top up</h2><div class="g"><select id="jenis"><option value="in">Top up</option><option value="out">Tarik / jual</option></select><input id="tgl" type="date"><select id="as" aria-label="Aset"></select><input id="nom" type="number" min="1" placeholder="Nominal (Rp)"><input id="note" placeholder="Catatan"><button id="simpan" class="pri">Simpan</button></div><small>Data WealthTrade terpisah dari WealthNote.</small></section>
 <section><h2>Top up per bulan</h2><div class="scroll"><table id="bulan"></table></div></section>
 <section><h2>Riwayat</h2><div class="scroll"><table id="his"></table></div></section>
 </div></div></main>
@@ -47,56 +47,59 @@ const EMAIL='admin@wealthnote.app';
 const $=id=>document.getElementById(id), rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let db,W=[],A=[],T=[],L=[],chart,timer;
-async function semua(tabel){
+let db,A=[],T=[],L=[],chart,timer;
+async function semua(tabel,urut){
   const all=[];
-  for(let i=0;;i+=1000){const r=await db.from(tabel).select().order('tanggal').order('id').range(i,i+999);if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)return all}
+  for(let i=0;;i+=1000){const r=await db.from(tabel).select().order(urut).order('id').range(i,i+999);if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)return all}
 }
 async function load(){
-  try{
-    const w=await db.from('wallets').select().order('urutan').order('id');if(w.error)throw w.error;
-    [T,L]=await Promise.all([semua('transactions'),semua('nilai_log')]);W=w.data;render();
-  }catch(e){$('total').textContent='Gagal memuat';$('pl').textContent=e.message}
+  try{[A,T,L]=await Promise.all([semua('trade_aset','id'),semua('trade_topup','tanggal'),semua('trade_log','tanggal')]);render()}
+  catch(e){$('total').textContent='Gagal memuat';$('pl').textContent=e.message}
 }
-const arus=n=>T.filter(t=>t.tipe==='transfer'&&t.affects).reduce((s,t)=>s+(t.tujuan===n?t.nominal:0)-(t.wallet===n?t.nominal:0),0);
-const modal=a=>a.modal_awal==null?null:a.modal_awal+arus(a.name);
+const arus=id=>T.filter(t=>t.aset_id===id).reduce((s,t)=>s+t.nominal,0);
+const modal=a=>a.modal_awal==null?null:a.modal_awal+arus(a.id);
 const untung=(v,m)=>m==null?'Modal belum diisi':`<span class="${v<m?'expense':'income'}">${v<m?'Rugi −':'Untung +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</span>`;
 function render(){
-  A=W.filter(w=>['BTC','ETF SPY'].includes(w.kategori));
-  const nama=A.map(a=>a.name), tot=A.reduce((s,a)=>s+a.saldo,0), isi=A.filter(a=>modal(a)!=null);
-  const m=isi.reduce((s,a)=>s+modal(a),0), v=isi.reduce((s,a)=>s+a.saldo,0);
+  const tot=A.reduce((s,a)=>s+a.nilai,0), isi=A.filter(a=>modal(a)!=null), nm=id=>A.find(a=>a.id===id)?.name||'';
+  const m=isi.reduce((s,a)=>s+modal(a),0), v=isi.reduce((s,a)=>s+a.nilai,0);
   $('total').textContent=rp(tot);
   $('pl').innerHTML=isi.length?`<b>Modal ${rp(m)}</b><br><b>${v<m?'Rugi −':'Untung +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</b>${isi.length<A.length?'<br><small>Hanya aset yang modalnya sudah diisi</small>':''}`:'Isi modal tiap aset untuk melihat untung rugi.';
-  $('aset').innerHTML=A.map(a=>`<div class="row"><i>${esc(a.name[0])}</i><span>${esc(a.name)}<small>${esc(a.kategori)}, porsi ${tot?(a.saldo/tot*100).toFixed(1):0}%</small><small>${modal(a)==null?'':'Modal '+rp(modal(a))}</small></span><div style="text-align:right"><b>${rp(a.saldo)}</b><small>${untung(a.saldo,modal(a))}</small></div><div class="adm"><button data-nilai="${a.id}">Update nilai</button> <button data-modal="${a.id}">Atur modal</button></div></div>`).join('');
-  const dulu=[$('as').value,$('src').value];
-  $('as').innerHTML=nama.map(x=>`<option>${esc(x)}</option>`).join('');
-  $('src').innerHTML=W.filter(w=>!nama.includes(w.name)).map(w=>`<option>${esc(w.name)}</option>`).join('');
-  if(dulu[0])$('as').value=dulu[0];if(dulu[1])$('src').value=dulu[1];
-  const R=T.filter(t=>t.tipe==='transfer'&&(nama.includes(t.tujuan)||nama.includes(t.wallet))),bln={};
-  R.forEach(t=>{if(nama.includes(t.tujuan)&&!nama.includes(t.wallet))bln[t.tanggal.slice(0,7)]=(bln[t.tanggal.slice(0,7)]||0)+t.nominal});
+  $('aset').innerHTML=A.map(a=>`<div class="row"><i>${esc(a.name[0])}</i><span>${esc(a.name)}<small>${esc(a.kategori)}, porsi ${tot?(a.nilai/tot*100).toFixed(1):0}%</small><small>${modal(a)==null?'':'Modal '+rp(modal(a))}</small></span><div style="text-align:right"><b>${rp(a.nilai)}</b><small>${untung(a.nilai,modal(a))}</small></div><div class="adm"><button data-nilai="${a.id}">Update nilai</button> <button data-modal="${a.id}">Atur modal</button> <button data-edit="${a.id}">Ganti nama</button> <button data-buang="${a.id}">Hapus</button></div></div>`).join('');
+  const dulu=$('as').value;
+  $('as').innerHTML=A.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  if(dulu)$('as').value=dulu;
+  const bln={};
+  T.forEach(t=>{if(t.nominal>0){const k=t.tanggal.slice(0,7);bln[k]=(bln[k]||0)+t.nominal}});
   $('bulan').innerHTML=Object.entries(bln).sort().reverse().map(([k,x])=>`<tr><td>${k}<td>${rp(x)}</tr>`).join('')||'<tr><td>Belum ada top up.</tr>';
-  $('his').innerHTML=[...R].reverse().slice(0,100).map(t=>`<tr><td>${t.tanggal}<td>${rp(t.nominal)}<td>${esc(t.wallet)} ke ${esc(t.tujuan)}<td>${esc(t.note)}<td class="adm">${t.affects?`<button data-hapus="${t.id}">Hapus</button>`:''}</tr>`).join('')||'<tr><td>Belum ada riwayat.</tr>';
+  $('his').innerHTML=[...T].reverse().map(t=>`<tr><td>${t.tanggal}<td>${esc(nm(t.aset_id))}<td class="${t.nominal<0?'expense':'income'}">${t.nominal<0?'Tarik':'Top up'} ${rp(Math.abs(t.nominal))}<td>${esc(t.note)}<td class="adm"><button data-hapus="${t.id}">Hapus</button></tr>`).join('')||'<tr><td>Belum ada riwayat.</tr>';
   const tg=[...new Set(L.map(l=>l.tanggal))],akhir={};
-  const titik=tg.map(d=>{L.filter(l=>l.tanggal===d&&nama.includes(l.wallet)&&l.modal!=null).forEach(l=>akhir[l.wallet]=l);const x=Object.values(akhir);return[x.reduce((s,l)=>s+l.nilai,0),x.reduce((s,l)=>s+l.modal,0)]});
+  const titik=tg.map(d=>{L.filter(l=>l.tanggal===d&&l.modal!=null).forEach(l=>akhir[l.aset_id]=l);const x=Object.values(akhir);return[x.reduce((s,l)=>s+l.nilai,0),x.reduce((s,l)=>s+l.modal,0)]});
   chart?.destroy();Chart.defaults.color='#93a8a2';
   chart=new Chart($('grafik'),{type:'line',data:{labels:tg,datasets:[['Nilai','#3fae93'],['Modal','#8b7af0']].map(([l,c],i)=>({label:l,data:titik.map(p=>p[i]),borderColor:c,backgroundColor:c,tension:.25}))},options:{maintainAspectRatio:false}});
 }
 async function cek(q){const{error,data}=await q.select();if(error||!data.length){alert('Gagal: '+(error?.message||'tidak ada akses'));return false}return true}
 const angka=(judul,awal)=>{const x=prompt(judul,awal);if(x===null)return null;const s=x.replace(/[.\s]|Rp/g,'');if(/^\d+$/.test(s))return +s;alert('Isi angka saja.');return null};
 document.body.addEventListener('click',async e=>{
-  const{nilai,modal:md,hapus}=e.target.dataset;
-  if(hapus){if(confirm('Hapus catatan ini? Saldo wallet dikembalikan.')&&await cek(db.from('transactions').delete().eq('id',hapus)))load();return}
-  const a=A.find(a=>a.id==(nilai||md));if(!a)return;
-  let v=a.saldo,m=modal(a),ubah;
-  if(nilai){v=angka(`Nilai ${a.name} sekarang (Rp)`,v);if(v===null)return;ubah={saldo:v}}
-  else{m=angka(`Total modal yang sudah kamu setor ke ${a.name} sampai sekarang (Rp)`,m??'');if(m===null)return;ubah={modal_awal:m-arus(a.name)}}
-  if(await cek(db.from('wallets').update(ubah).eq('id',a.id))){await cek(db.from('nilai_log').upsert({tanggal:iso(new Date()),wallet:a.name,nilai:v,modal:m},{onConflict:'wallet,tanggal'}));load()}
+  const{nilai,modal:md,edit,buang,hapus}=e.target.dataset;
+  if(hapus){if(confirm('Hapus catatan top up ini?')&&await cek(db.from('trade_topup').delete().eq('id',hapus)))load();return}
+  if(buang){if(confirm('Hapus aset ini beserta riwayatnya?')&&await cek(db.from('trade_aset').delete().eq('id',buang)))load();return}
+  const a=A.find(a=>a.id==(nilai||md||edit));if(!a)return;
+  if(edit){const name=prompt('Nama aset',a.name)?.trim();if(name&&await cek(db.from('trade_aset').update({name}).eq('id',a.id)))load();return}
+  let v=a.nilai,m=modal(a),ubah;
+  if(nilai){v=angka(`Nilai ${a.name} sekarang (Rp)`,v);if(v===null)return;ubah={nilai:v}}
+  else{m=angka(`Total modal yang sudah kamu setor ke ${a.name} sampai sekarang (Rp)`,m??'');if(m===null)return;ubah={modal_awal:m-arus(a.id)}}
+  if(await cek(db.from('trade_aset').update(ubah).eq('id',a.id))){await cek(db.from('trade_log').upsert({tanggal:iso(new Date()),aset_id:a.id,nilai:v,modal:m},{onConflict:'aset_id,tanggal'}));load()}
 });
+$('tambah').onclick=async()=>{
+  const name=prompt('Nama aset baru')?.trim();if(!name)return;
+  const kategori=prompt('Kategori (misalnya BTC atau ETF SPY)','BTC')?.trim();if(!kategori)return;
+  if(await cek(db.from('trade_aset').insert({name,kategori})))load();
+};
 $('simpan').onclick=async()=>{
-  const n=Math.round(+$('nom').value),x=$('as').value,y=$('src').value,keluar=$('jenis').value==='out';
-  if(!(n>0)||!x||!y||!$('tgl').value)return alert('Isi tanggal, aset, wallet, dan nominal.');
+  const n=Math.round(+$('nom').value),id=+$('as').value;
+  if(!(n>0)||!id||!$('tgl').value)return alert('Isi tanggal, aset, dan nominal.');
   $('simpan').disabled=true;
-  if(await cek(db.from('transactions').insert({tanggal:$('tgl').value,tipe:'transfer',nominal:n,wallet:keluar?x:y,tujuan:keluar?y:x,note:$('note').value}))){$('nom').value=$('note').value='';await load()}
+  if(await cek(db.from('trade_topup').insert({tanggal:$('tgl').value,aset_id:id,nominal:$('jenis').value==='out'?-n:n,note:$('note').value}))){$('nom').value=$('note').value='';await load()}
   $('simpan').disabled=false;
 };
 $('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Password salah.')};
