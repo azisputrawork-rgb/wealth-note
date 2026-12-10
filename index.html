@@ -46,8 +46,9 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 <section id="dompet"><h2>Wallet</h2><div id="wal"></div>
 <div class="g adm" style="margin-top:12px"><input id="wn" placeholder="Nama wallet baru"><input id="ws" type="number" placeholder="Saldo awal"><select id="wk"></select><button id="wadd" class="pri">Tambah wallet</button></div></section>
 </div></div>
+<section style="margin-top:20px"><h2>Pengeluaran per kategori</h2><div class="g"><select id="kp" aria-label="Periode"><option value="">Semua waktu</option><option value="d">Per tanggal</option><option value="w">Per minggu</option><option value="m" selected>Per bulan</option><option value="y">Per tahun</option></select><input id="kd" type="date" aria-label="Pilih tanggal"></div><p id="kinfo"></p><div id="rank" class="scroll" style="max-height:420px"></div></section>
 <section class="adm" style="margin-top:20px"><h2>Backup dan unduh</h2><div class="g"><button id="ejson">Export JSON</button><button id="exls">Download Excel</button><label>Import JSON <input id="ijson" type="file" accept=".json,application/json"></label></div></section>
-<section id="riwayat" style="margin-top:20px"><h2>Riwayat transaksi</h2><input id="cari" placeholder="Cari catatan, kategori, wallet"><table id="his"></table><button id="more">Tampilkan lebih banyak</button></section>
+<section id="riwayat" style="margin-top:20px"><h2>Riwayat transaksi</h2><input id="cari" placeholder="Cari catatan, kategori, wallet"><div class="g" style="margin-top:8px"><select id="fp" aria-label="Periode"><option value="" selected>Semua waktu</option><option value="d">Per tanggal</option><option value="w">Per minggu</option><option value="m">Per bulan</option><option value="y">Per tahun</option></select><input id="fd" type="date" aria-label="Pilih tanggal"></div><p id="hinfo"></p><table id="his"></table><button id="more">Tampilkan lebih banyak</button></section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -75,8 +76,8 @@ async function load(){
   if(e){$('total').textContent='Gagal memuat data';$('kat').textContent=e.message;return}
   W=w.data;T=all;render();
 }
-const key=t=>{
-  if(per==='d')return t; if(per==='m')return t.slice(0,7); if(per==='y')return t.slice(0,4);
+const key=(t,p=per)=>{
+  if(p==='d')return t; if(p==='m')return t.slice(0,7); if(p==='y')return t.slice(0,4);
   const d=new Date(t+'T00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d);
 };
 function render(){
@@ -112,14 +113,24 @@ function render(){
 
   $('wal').innerHTML=W.map(w=>`<div class="row" data-id="${w.id}"><b class="geser adm" title="Geser untuk mengurutkan">⠿</b><i>${esc(w.name[0])}</i><span>${esc(w.name)}<small>${esc(w.kategori)}</small></span><b>${rp(w.saldo)}</b><div class="adm"><button data-edit="${w.id}">Edit</button> <button data-del="${w.id}">Hapus</button></div></div>`).join('');
   for(const id of ['dari','ke']){const v=$(id).value;$(id).innerHTML=opt(W.map(w=>w.name));if(v)$(id).value=v}
-  cats();history();
+  cats();history();peringkat();
 }
 function cats(){$('cats').innerHTML=opt([...new Set(T.filter(t=>t.tipe===tipe&&t.kategori).map(t=>t.kategori))])}
+const saring=(p,d)=>{const x=$(p).value,y=$(d).value;return x&&y?T.filter(t=>key(t.tanggal,x)===key(y,x)):T};
+const label=(p,d)=>{const x=$(p).value,y=$(d).value;if(!x||!y)return'Semua waktu';return x==='w'?'Minggu mulai '+key(y,x):key(y,x)};
+function peringkat(){
+  const g={};let tot=0;
+  saring('kp','kd').forEach(t=>{if(t.tipe!=='expense')return;const k=t.kategori||'Tanpa kategori';(g[k]??={n:0,j:0}).n+=t.nominal;g[k].j++;tot+=t.nominal});
+  $('kinfo').textContent=`${label('kp','kd')}: total pengeluaran ${rp(tot)}`;
+  $('rank').innerHTML=Object.entries(g).sort((a,b)=>b[1].n-a[1].n).map(([k,x])=>{const p=(x.n/tot*100).toFixed(1);return`<div style="margin:10px 0"><div class="row" style="padding:0"><span>${esc(k)}<small>${x.j} transaksi, ${rp(x.n)}</small></span><b>${p}%</b></div><div style="height:6px;border-radius:6px;background:var(--line)"><div style="width:${p}%;height:100%;border-radius:6px;background:var(--vio)"></div></div></div>`}).join('')||'<p>Tidak ada pengeluaran di periode ini.</p>';
+}
 function history(){
   const s=$('cari').value.toLowerCase();
-  const f=T.filter(t=>[t.note,t.kategori,t.wallet,t.tujuan,t.tanggal].join(' ').toLowerCase().includes(s));
+  const f=saring('fp','fd').filter(t=>[t.note,t.kategori,t.wallet,t.tujuan,t.tanggal].join(' ').toLowerCase().includes(s));
   $('his').innerHTML=f.slice(0,lim).map(t=>`<tr><td>${t.tanggal}<td class="${t.tipe}">${rp(t.nominal)}<td>${esc(t.kategori||'Transfer')}<td>${esc(t.wallet)}${t.tujuan?' ke '+esc(t.tujuan):''}<td>${esc(t.note)}<td class="adm"><button data-hapus="${t.id}">Hapus</button></tr>`).join('')||'<tr><td>Belum ada transaksi.</tr>';
   $('more').hidden=f.length<=lim;
+  const jml=x=>rp(f.filter(t=>t.tipe===x).reduce((a,t)=>a+t.nominal,0));
+  $('hinfo').innerHTML=`${label('fp','fd')}: <b>${f.length} transaksi</b><br><span class="income">Pemasukan ${jml('income')}</span><br><span class="expense">Pengeluaran ${jml('expense')}</span><br>Transfer ${jml('transfer')}`;
 }
 async function run(q){const{error,data}=await q.select();if(error||!data.length){alert('Gagal: '+(error?.message||'tidak ada akses'));return false}await load();return true}
 
@@ -189,6 +200,8 @@ $('ijson').onchange=async e=>{
   if(error)return alert('Import gagal, data lama tetap aman: '+error.message);
   await load();alert('Import berhasil.');
 };
+$('fd').value=$('kd').value=iso(new Date());
+$('fp').onchange=$('fd').onchange=()=>{lim=30;history()};$('kp').onchange=$('kd').onchange=peringkat;
 $('cari').oninput=()=>{lim=30;history()};$('more').onclick=()=>{lim+=50;history()};
 $('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Password salah atau akun belum dibuat.')};
 $('keluar').onclick=()=>db.auth.signOut();
