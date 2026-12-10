@@ -1,0 +1,1 @@
+{"name": "WealthNote", "short_name": "WealthNote", "start_url": "/index.html", "display": "standalone", "background_color": "#121615", "theme_color": "#121615", "icons": [{"src": "/note-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "/note-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
