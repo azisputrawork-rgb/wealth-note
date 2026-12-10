@@ -27,6 +27,7 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 .geser{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:6px 2px}.diseret{background:#3fae9333;border-radius:14px}
 .top a{color:var(--ink)}.hero b{font-size:20px}main{padding-left:20px}@media(max-width:900px){main{padding:14px}}
 .top b::before{background:url(/trade-192.png) center/cover;width:32px;height:32px;vertical-align:-10px;border-radius:9px}
+.profit{color:#6ee7a8}.loss{color:#ff9b9b}.hero .modal{color:#cdeee3}.pill{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:30px;background:#0c211bcc;font-size:16px!important}
 </style></head><body><main>
 <div class="top"><b>WealthTrade</b><a href="index.html">Buka WealthNote</a><div><span id="login"><input id="pw" type="password" placeholder="Password untuk edit"> <button id="masuk" class="pri">Buka mode edit</button></span><button id="keluar" class="adm">Kunci lagi</button></div></div>
 <h1>Portofolio DCA</h1>
@@ -59,12 +60,12 @@ async function load(){
 }
 const arus=id=>T.filter(t=>t.aset_id===id).reduce((s,t)=>s+t.nominal,0);
 const modal=a=>a.modal_awal==null?null:a.modal_awal+arus(a.id);
-const untung=(v,m)=>m==null?'Modal belum diisi':`<span class="${v<m?'expense':'income'}">${v<m?'Rugi −':'Untung +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</span>`;
+const untung=(v,m)=>m==null?'Modal belum diisi':`<span class="${v<m?'loss':'profit'}">${v<m?'Loss −':'Profit +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</span>`;
 function render(){
   const tot=A.reduce((s,a)=>s+a.nilai,0), isi=A.filter(a=>modal(a)!=null), nm=id=>A.find(a=>a.id===id)?.name||'';
   const m=isi.reduce((s,a)=>s+modal(a),0), v=isi.reduce((s,a)=>s+a.nilai,0);
   $('total').textContent=rp(tot);
-  $('pl').innerHTML=isi.length?`<b>Modal ${rp(m)}</b><br><b>${v<m?'Rugi −':'Untung +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</b>${isi.length<A.length?'<br><small>Hanya aset yang modalnya sudah diisi</small>':''}`:'Isi modal tiap aset untuk melihat untung rugi.';
+  $('pl').innerHTML=isi.length?`<b class="modal">Modal ${rp(m)}</b><br><b class="pill ${v<m?'loss':'profit'}">${v<m?'Loss −':'Profit +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</b>${isi.length<A.length?'<br><small>Hanya aset yang modalnya sudah diisi</small>':''}`:'Isi modal tiap aset untuk melihat profit/loss.';
   $('aset').innerHTML=A.map(a=>`<div class="row"><i>${esc(a.name[0])}</i><span>${esc(a.name)}<small>${esc(a.kategori)}, porsi ${tot?(a.nilai/tot*100).toFixed(1):0}%</small><small>${modal(a)==null?'':'Modal '+rp(modal(a))}</small></span><div style="text-align:right"><b>${rp(a.nilai)}</b><small>${untung(a.nilai,modal(a))}</small></div><div class="adm"><button data-nilai="${a.id}">Update nilai</button> <button data-modal="${a.id}">Atur modal</button> <button data-edit="${a.id}">Ganti nama</button> <button data-buang="${a.id}">Hapus</button></div></div>`).join('');
   const dulu=$('as').value;
   $('as').innerHTML=A.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
