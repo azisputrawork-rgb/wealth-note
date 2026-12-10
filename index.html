@@ -24,7 +24,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;bord
 #leg .row{padding:4px 0}#leg i{width:10px;height:10px}#leg strong{font-size:16px}
 body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 @media(max-width:900px){main{padding:14px}nav{display:none}.layout{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
-.geser{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:6px 2px}.sortable-ghost{opacity:.35}
+.geser{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:6px 2px}.diseret{background:#3fae9333;border-radius:14px}
 </style></head><body><nav><a href="#atas" title="Beranda">⌂</a><a href="#arus" title="Arus kas">▥</a><a href="#dompet" title="Wallet">▣</a><a href="#riwayat" title="Riwayat">≡</a></nav><main id="atas">
 <div class="top"><b>WealthNote</b><div><span id="login"><input id="pw" type="password" placeholder="Password untuk edit"> <button id="masuk" class="pri">Buka mode edit</button></span><button id="keluar" class="adm">Kunci lagi</button></div></div>
 <h1>Dashboard keuangan</h1>
@@ -45,11 +45,12 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 <section id="dompet"><h2>Wallet</h2><div id="wal"></div>
 <div class="g adm" style="margin-top:12px"><input id="wn" placeholder="Nama wallet baru"><input id="ws" type="number" placeholder="Saldo awal"><select id="wk"></select><button id="wadd" class="pri">Tambah wallet</button></div></section>
 </div></div>
+<section class="adm" style="margin-top:20px"><h2>Backup dan unduh</h2><div class="g"><button id="ejson">Export JSON</button><button id="exls">Download Excel</button><label>Import JSON <input id="ijson" type="file" accept=".json,application/json"></label></div></section>
 <section id="riwayat" style="margin-top:20px"><h2>Riwayat transaksi</h2><input id="cari" placeholder="Cari catatan, kategori, wallet"><table id="his"></table><button id="more">Tampilkan lebih banyak</button></section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // ISI DUA BARIS INI (lihat PANDUAN.md)
 const SUPABASE_URL = 'https://yfyyjolpkjaxmjwkctbo.supabase.co';
@@ -146,12 +147,47 @@ document.body.addEventListener('click',e=>{
     run(db.from('wallets').update({name,saldo:+saldo,kategori}).eq('id',edit));
   }
 });
-new Sortable($('wal'),{handle:'.geser',animation:150,onEnd:async()=>{
-  const ids=[...$('wal').children].map(el=>+el.dataset.id);
-  const hasil=await Promise.all(ids.map((id,i)=>db.from('wallets').update({urutan:i}).eq('id',id).select()));
-  if(hasil.some(r=>r.error||!r.data.length))alert('Gagal menyimpan urutan.');
-  await load();
-}});
+$('wal').onpointerdown=e=>{
+  const h=e.target.closest('.geser');if(!h||e.button>0)return;
+  e.preventDefault();
+  const box=$('wal'),row=h.parentElement,awal=[...box.children].indexOf(row);
+  row.classList.add('diseret');
+  const gerak=ev=>{
+    const next=[...box.children].find(el=>{const r=el.getBoundingClientRect();return el!==row&&ev.clientY<r.top+r.height/2});
+    box.insertBefore(row,next||null);
+    if(ev.clientY<60)scrollBy(0,-12);else if(ev.clientY>innerHeight-60)scrollBy(0,12);
+  };
+  const lepas=async()=>{
+    removeEventListener('pointermove',gerak);removeEventListener('pointerup',lepas);removeEventListener('pointercancel',lepas);
+    row.classList.remove('diseret');
+    if([...box.children].indexOf(row)===awal)return;
+    const ids=[...box.children].map(el=>+el.dataset.id);
+    const hasil=await Promise.all(ids.map((id,i)=>db.from('wallets').update({urutan:i}).eq('id',id).select()));
+    const gagal=hasil.find(r=>r.error||!r.data.length);
+    if(gagal)alert('Gagal menyimpan urutan: '+(gagal.error?.message||'tidak ada akses'));
+    await load();
+  };
+  addEventListener('pointermove',gerak);addEventListener('pointerup',lepas);addEventListener('pointercancel',lepas);
+};
+const unduh=(blob,nama)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('ejson').onclick=()=>unduh(new Blob([JSON.stringify({app:'wealthnote',wallets:W,transactions:T})],{type:'application/json'}),`wealthnote-backup-${iso(new Date())}.json`);
+$('exls').onclick=()=>{
+  const wb=XLSX.utils.book_new(),sheet=(n,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),n),bln={};
+  sheet('Transaksi',T.map(t=>({Tanggal:t.tanggal,Tipe:{income:'Pemasukan',expense:'Pengeluaran',transfer:'Transfer'}[t.tipe],Nominal:t.nominal,Kategori:t.kategori||'',Wallet:t.wallet,Tujuan:t.tujuan||'',Catatan:t.note||''})));
+  T.forEach(t=>{if(t.tipe==='transfer')return;const k=t.tanggal.slice(0,7);const b=bln[k]??={Bulan:k,Pemasukan:0,Pengeluaran:0,Selisih:0};b[t.tipe==='income'?'Pemasukan':'Pengeluaran']+=t.nominal;b.Selisih=b.Pemasukan-b.Pengeluaran});
+  sheet('Ringkasan Bulanan',Object.values(bln).sort((a,b)=>a.Bulan.localeCompare(b.Bulan)));
+  sheet('Wallet',W.map(w=>({Wallet:w.name,Kategori:w.kategori,Saldo:w.saldo})));
+  XLSX.writeFile(wb,`wealthnote-${iso(new Date())}.xlsx`);
+};
+$('ijson').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  let data;try{data=JSON.parse(await file.text())}catch{return alert('File bukan JSON yang valid.')}
+  if(data.app!=='wealthnote'||!data.wallets?.length||!Array.isArray(data.transactions))return alert('Ini bukan file backup WealthNote.');
+  if(!confirm(`Ganti SEMUA data online dengan isi backup (${data.wallets.length} wallet, ${data.transactions.length} transaksi)?`))return;
+  const{error}=await db.rpc('impor',{data});
+  if(error)return alert('Import gagal, data lama tetap aman: '+error.message);
+  await load();alert('Import berhasil.');
+};
 $('cari').oninput=()=>{lim=30;history()};$('more').onclick=()=>{lim+=50;history()};
 $('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Password salah atau akun belum dibuat.')};
 $('keluar').onclick=()=>db.auth.signOut();
