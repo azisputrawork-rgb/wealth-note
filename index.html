@@ -28,8 +28,9 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 .top b::before{background:url(/note-192.png) center/cover;width:32px;height:32px;vertical-align:-10px;border-radius:9px}
 .owner{text-align:center;padding:12px 16px;margin-bottom:16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.owner strong{display:block;font-size:clamp(18px,4.5vw,26px);background:linear-gradient(90deg,#6ee7c0,#b9adff);-webkit-background-clip:text;background-clip:text;color:transparent}.owner span{color:var(--mut);font-size:12px}
 #kat{display:grid;gap:6px;margin-top:12px}.chip{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:8px 14px;border-radius:14px;background:#0c211bb3;font-size:13px}details{margin-top:12px}summary{cursor:pointer;color:var(--mut)}
+.row i{position:relative;overflow:hidden}.row i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 </style></head><body><nav><a href="#atas" title="Beranda">⌂</a><a href="#arus" title="Arus kas">▥</a><a href="#dompet" title="Wallet">▣</a><a href="#riwayat" title="Riwayat">≡</a></nav><main id="atas">
-<div class="owner"><span>Catatan keuangan milik</span><strong>Azis Putra Setyawan</strong></div>
+<div class="owner"><span>Catatan kekayaan pribadi milik</span><strong>Azis Putra Setyawan</strong><span>Setiap rupiah tercatat, setiap langkah menuju merdeka finansial terukur.</span></div>
 <div class="top"><b>WealthNote</b><a href="trade.html" style="color:var(--ink)">Buka WealthTrade</a><div><span id="login"><input id="pw" type="password" placeholder="Password untuk edit"> <button id="masuk" class="pri">Buka mode edit</button></span><button id="keluar" class="adm">Kunci lagi</button></div></div>
 <h1>Dashboard keuangan</h1>
 <div class="layout"><div class="col">
@@ -115,7 +116,7 @@ function render(){
     $(id).innerHTML=`<h2>${l}</h2>${d===null?'':`<span class="badge ${cl}">${d>0?'+':''}${d.toFixed(0)}%</span>`}<b>${rp(cur[f])}</b><small>${nm} ini, dibanding ${nm} lalu</small>`;
   }
 
-  $('wal').innerHTML=W.map(w=>`<div class="row" data-id="${w.id}"><b class="geser adm" title="Geser untuk mengurutkan">⠿</b><i>${esc(w.name[0])}</i><span>${esc(w.name)}<small>${esc(w.kategori)}</small></span><b>${rp(w.saldo)}</b><div class="adm"><button data-edit="${w.id}">Edit</button> <button data-del="${w.id}">Hapus</button></div></div>`).join('');
+  $('wal').innerHTML=W.map(w=>`<div class="row" data-id="${w.id}"><b class="geser adm" title="Geser untuk mengurutkan">⠿</b>${ikon(w)}<span>${esc(w.name)}<small>${esc(w.kategori)}</small></span><b>${rp(w.saldo)}</b><div class="adm"><button data-edit="${w.id}">Edit</button> <button data-del="${w.id}">Hapus</button> <button data-logo="${w.id}">Logo</button></div></div>`).join('');
   for(const id of ['dari','ke']){const v=$(id).value;$(id).innerHTML=opt(W.map(w=>w.name));if(v)$(id).value=v}
   cats();history();peringkat();
 }
@@ -220,6 +221,23 @@ $('klist').onclick=e=>{
   if(name&&name!==k.name)run(db.from('categories').update({name}).eq('id',k.id));
 };
 $('cari').oninput=()=>{lim=30;history()};$('more').onclick=()=>{lim+=50;history()};
+const DOMAIN=[[/\bbri\b/i,'bri.co.id'],[/bpd/i,'bpddiy.co.id'],[/jago/i,'jago.com'],[/\bbca\b/i,'bca.co.id'],[/krom/i,'krom.id'],[/superbank/i,'superbank.id'],[/\bneo\b/i,'bankneocommerce.co.id'],[/pluang/i,'pluang.com'],[/pintu/i,'pintu.co.id'],[/ajaib/i,'ajaib.co.id'],[/gotrade/i,'heygotrade.com']];
+function ikon(x){
+  const d=DOMAIN.find(([r])=>r.test(x.name))?.[1], src=x.logo||(d&&`https://www.google.com/s2/favicons?domain=${d}&sz=128`);
+  return `<i>${esc(x.name[0])}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:''}</i>`;
+}
+document.body.addEventListener('click',e=>{
+  const id=e.target.dataset.logo;if(!id)return;
+  const f=document.createElement('input');f.type='file';f.accept='image/*';
+  f.onchange=async()=>{
+    let img;try{img=await createImageBitmap(f.files[0])}catch{return alert('Gambar tidak bisa dibaca. Pakai PNG atau JPG.')}
+    const c=document.createElement('canvas');c.width=c.height=128;
+    const k=Math.min(128/img.width,128/img.height);
+    c.getContext('2d').drawImage(img,(128-img.width*k)/2,(128-img.height*k)/2,img.width*k,img.height*k);
+    await run(db.from('wallets').update({logo:c.toDataURL()}).eq('id',id));
+  };
+  f.click();
+});
 $('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Password salah atau akun belum dibuat.')};
 $('keluar').onclick=()=>db.auth.signOut();
 $('tgl').value=iso(new Date());$('wk').innerHTML=opt(KAT);
