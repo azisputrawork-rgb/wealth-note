@@ -125,7 +125,7 @@ $('keluar').onclick=()=>db.auth.signOut();
 $('tgl').value=iso(new Date());$('wk').innerHTML=opt(KAT);
 if(SUPABASE_URL.includes('PROJECT-KAMU')){$('total').textContent='Database belum diatur';$('kat').textContent='Ikuti langkah di PANDUAN.md.'}
 else{
-  db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  db=supabase.createClient(https://yfyyjolpkjaxmjwkctbo.supabase.co,sb_publishable_8mPni1GZSjKYGoSYzjVs-g_soJa2Wg-);
   db.auth.onAuthStateChange((_,s)=>document.body.classList.toggle('admin',s?.user.email===EMAIL));
   const reload=()=>{clearTimeout(timer);timer=setTimeout(load,400)};
   db.channel('live').on('postgres_changes',{event:'*',schema:'public'},reload).subscribe();
