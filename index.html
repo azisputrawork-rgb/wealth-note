@@ -38,9 +38,9 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // ISI DUA BARIS INI (lihat PANDUAN.md)
-const SUPABASE_URL = 'https://PROJECT-KAMU.supabase.co';
-const SUPABASE_KEY = 'ANON-KEY-KAMU';
-const EMAIL = 'admin@wealthnote.app';
+const SUPABASE_URL = 'https://yfyyjolpkjaxmjwkctbo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_8mPni1GZSjKYGoSYzjVs-g_soJa2Wg-';
+const EMAIL = 'azisputrawork@gmail.com';
 
 const $=id=>document.getElementById(id), KAT=['Cash','BTC','Dana Darurat','ETF SPY'];
 const rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
@@ -125,7 +125,7 @@ $('keluar').onclick=()=>db.auth.signOut();
 $('tgl').value=iso(new Date());$('wk').innerHTML=opt(KAT);
 if(SUPABASE_URL.includes('PROJECT-KAMU')){$('total').textContent='Database belum diatur';$('kat').textContent='Ikuti langkah di PANDUAN.md.'}
 else{
-  db=supabase.createClient(https://yfyyjolpkjaxmjwkctbo.supabase.co,sb_publishable_8mPni1GZSjKYGoSYzjVs-g_soJa2Wg-);
+  db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   db.auth.onAuthStateChange((_,s)=>document.body.classList.toggle('admin',s?.user.email===EMAIL));
   const reload=()=>{clearTimeout(timer);timer=setTimeout(load,400)};
   db.channel('live').on('postgres_changes',{event:'*',schema:'public'},reload).subscribe();
