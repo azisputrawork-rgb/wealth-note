@@ -26,7 +26,10 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 @media(max-width:900px){main{padding:14px}nav{display:none}.layout{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
 .geser{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:6px 2px}.diseret{background:#3fae9333;border-radius:14px}
 .top b::before{background:url(/note-192.png) center/cover;width:32px;height:32px;vertical-align:-10px;border-radius:9px}
+.owner{text-align:center;padding:12px 16px;margin-bottom:16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.owner strong{display:block;font-size:clamp(18px,4.5vw,26px);background:linear-gradient(90deg,#6ee7c0,#b9adff);-webkit-background-clip:text;background-clip:text;color:transparent}.owner span{color:var(--mut);font-size:12px}
+#kat{display:grid;gap:6px;margin-top:12px}.chip{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:8px 14px;border-radius:14px;background:#0c211bb3;font-size:13px}details{margin-top:12px}summary{cursor:pointer;color:var(--mut)}
 </style></head><body><nav><a href="#atas" title="Beranda">⌂</a><a href="#arus" title="Arus kas">▥</a><a href="#dompet" title="Wallet">▣</a><a href="#riwayat" title="Riwayat">≡</a></nav><main id="atas">
+<div class="owner"><span>Catatan kekayaan pribadi milik</span><strong>Azis Putra Setyawan</strong><span>Setiap rupiah tercatat, setiap langkah menuju merdeka finansial terukur.</span></div>
 <div class="top"><b>WealthNote</b><a href="trade.html" style="color:var(--ink)">Buka WealthTrade</a><div><span id="login"><input id="pw" type="password" placeholder="Password untuk edit"> <button id="masuk" class="pri">Buka mode edit</button></span><button id="keluar" class="adm">Kunci lagi</button></div></div>
 <h1>Dashboard keuangan</h1>
 <div class="layout"><div class="col">
@@ -40,9 +43,9 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 <section class="adm"><h2>Catat transaksi</h2>
 <div class="tabs" id="tipe"><button data-v="expense" class="on">Pengeluaran</button><button data-v="income">Pemasukan</button><button data-v="transfer">Transfer</button></div>
 <div class="g"><input id="tgl" type="date"><input id="nom" type="number" min="1" inputmode="numeric" placeholder="Nominal (Rp)">
-<input id="cat" list="cats" placeholder="Kategori (pilih / ketik baru)"><datalist id="cats"></datalist>
+<select id="cat" aria-label="Kategori"></select>
 <select id="dari" aria-label="Wallet"></select><select id="ke" aria-label="Wallet tujuan" hidden></select>
-<input id="note" placeholder="Catatan"><button id="simpan" class="pri">Simpan transaksi</button></div></section>
+<input id="note" placeholder="Catatan"><button id="simpan" class="pri">Simpan transaksi</button></div><details id="kelola"><summary>Kelola kategori</summary><div id="klist"></div><div class="g"><input id="kbaru" placeholder="Nama kategori baru"><button id="ktambah">Tambah kategori</button></div></details></section>
 <section id="dompet"><h2>Wallet</h2><div id="wal"></div>
 <div class="g adm" style="margin-top:12px"><input id="wn" placeholder="Nama wallet baru"><input id="ws" type="number" placeholder="Saldo awal"><select id="wk"></select><button id="wadd" class="pri">Tambah wallet</button></div></section>
 </div></div>
@@ -63,7 +66,7 @@ const $=id=>document.getElementById(id), KAT=['Cash','BTC','Dana Darurat','ETF S
 const rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let db,W=[],T=[],tipe='expense',per='m',lim=30,bar,pie,timer;
+let db,K=[],W=[],T=[],tipe='expense',per='m',lim=30,bar,pie,timer;
 const opt=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
 
 async function load(){
@@ -74,6 +77,7 @@ async function load(){
     e=r.error; if(e)break; all.push(...r.data); if(r.data.length<1000)break;
   }
   if(e){$('total').textContent='Gagal memuat data';$('kat').textContent=e.message;return}
+  K=(await db.from('categories').select()).data||[];
   W=w.data;T=all;render();
 }
 const key=(t,p=per)=>{
@@ -83,8 +87,8 @@ const key=(t,p=per)=>{
 function render(){
   const tot=W.reduce((a,w)=>a+w.saldo,0), per_k=KAT.map(k=>W.filter(w=>w.kategori===k).reduce((a,w)=>a+w.saldo,0));
   $('total').textContent=rp(tot);
-  $('kat').textContent=KAT.map((k,i)=>`${k} ${tot?(per_k[i]/tot*100).toFixed(1):0}%`).join(', ');
-  const C=['#8b7af0','#dcff85','#3fae93','#f29bb4'], pct=v=>(tot?v/tot*100:0).toFixed(1)+'%';
+  $('kat').innerHTML=KAT.map((k,i)=>`<div class="chip" style="color:${['#b9adff','#dcff85','#6ee7c0','#ffb3c8'][i]}"><span>${k}</span><b>${rp(per_k[i])} · ${tot?(per_k[i]/tot*100).toFixed(1):0}%</b></div>`).join('');
+  const C=['#b9adff','#dcff85','#6ee7c0','#ffb3c8'], pct=v=>(tot?v/tot*100:0).toFixed(1)+'%';
   Chart.defaults.color='#93a8a2';Chart.defaults.font.family='Poppins';
   pie?.destroy();
   pie=new Chart($('pie'),{type:'doughnut',data:{labels:KAT,datasets:[{data:per_k,backgroundColor:C,borderWidth:0,borderRadius:12,spacing:4}]},
@@ -115,7 +119,13 @@ function render(){
   for(const id of ['dari','ke']){const v=$(id).value;$(id).innerHTML=opt(W.map(w=>w.name));if(v)$(id).value=v}
   cats();history();peringkat();
 }
-function cats(){$('cats').innerHTML=opt([...new Set(T.filter(t=>t.tipe===tipe&&t.kategori).map(t=>t.kategori))])}
+function cats(){
+  const list=K.filter(k=>k.tipe===tipe).sort((a,b)=>a.name.localeCompare(b.name)),v=$('cat').value;
+  $('cat').innerHTML='<option value="">Pilih kategori</option>'+opt(list.map(k=>k.name));
+  if(list.some(k=>k.name===v))$('cat').value=v;
+  $('klist').innerHTML=list.map(k=>`<div class="row"><span>${esc(k.name)}</span><button data-kedit="${k.id}">Edit</button> <button data-khapus="${k.id}">Hapus</button></div>`).join('');
+  $('kelola').hidden=tipe==='transfer';
+}
 const saring=(p,d)=>{const x=$(p).value,y=$(d).value;return x&&y?T.filter(t=>key(t.tanggal,x)===key(y,x)):T};
 const label=(p,d)=>{const x=$(p).value,y=$(d).value;if(!x||!y)return'Semua waktu';return x==='w'?'Minggu mulai '+key(y,x):key(y,x)};
 function peringkat(){
@@ -202,6 +212,13 @@ $('ijson').onchange=async e=>{
 };
 $('fd').value=$('kd').value=iso(new Date());
 $('fp').onchange=$('fd').onchange=()=>{lim=30;history()};$('kp').onchange=$('kd').onchange=peringkat;
+$('ktambah').onclick=async()=>{const name=$('kbaru').value.trim();if(name&&await run(db.from('categories').insert({tipe,name}))){$('kbaru').value='';$('cat').value=name}};
+$('klist').onclick=e=>{
+  const{kedit,khapus}=e.target.dataset,k=K.find(k=>k.id==(kedit||khapus));if(!k)return;
+  if(khapus){if(confirm(`Hapus kategori "${k.name}" dari pilihan? Riwayat lama tidak berubah.`))run(db.from('categories').delete().eq('id',k.id));return}
+  const name=prompt('Nama kategori',k.name)?.trim();
+  if(name&&name!==k.name)run(db.from('categories').update({name}).eq('id',k.id));
+};
 $('cari').oninput=()=>{lim=30;history()};$('more').onclick=()=>{lim+=50;history()};
 $('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Password salah atau akun belum dibuat.')};
 $('keluar').onclick=()=>db.auth.signOut();
