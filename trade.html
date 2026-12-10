@@ -29,8 +29,9 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 .top b::before{background:url(/trade-192.png) center/cover;width:32px;height:32px;vertical-align:-10px;border-radius:9px}
 .profit{color:#6ee7a8}.loss{color:#ff9b9b}.hero .modal{color:#cdeee3}.pill{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:30px;background:#0c211bcc;font-size:16px!important}
 .owner{text-align:center;padding:12px 16px;margin-bottom:16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.owner strong{display:block;font-size:clamp(18px,4.5vw,26px);background:linear-gradient(90deg,#6ee7c0,#b9adff);-webkit-background-clip:text;background-clip:text;color:transparent}.owner span{color:var(--mut);font-size:12px}
+.row i{position:relative;overflow:hidden}.row i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 </style></head><body><main>
-<div class="owner"><span>Portofolio investasi milik</span><strong>Azis Putra Setyawan</strong></div>
+<div class="owner"><span>Portofolio investasi milik</span><strong>Azis Putra Setyawan</strong><span>Konsisten menabung, sabar bertumbuh. Satu DCA demi satu.</span></div>
 <div class="top"><b>WealthTrade</b><a href="index.html">Buka WealthNote</a><div><span id="login"><input id="pw" type="password" placeholder="Password untuk edit"> <button id="masuk" class="pri">Buka mode edit</button></span><button id="keluar" class="adm">Kunci lagi</button></div></div>
 <h1>Portofolio DCA</h1>
 <div class="layout"><div class="col">
@@ -39,11 +40,14 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 <section><h2>Nilai dan modal dari waktu ke waktu</h2><div style="height:260px"><canvas id="grafik"></canvas></div></section>
 </div><div class="col">
 <section class="adm"><h2>Catat top up</h2><div class="g"><select id="jenis"><option value="in">Top up</option><option value="out">Tarik / jual</option></select><input id="tgl" type="date"><select id="as" aria-label="Aset"></select><input id="nom" type="number" min="1" placeholder="Nominal (Rp)"><input id="note" placeholder="Catatan"><button id="simpan" class="pri">Simpan</button></div><small>Data WealthTrade terpisah dari WealthNote.</small></section>
+<section class="adm"><h2>Backup dan unduh</h2><div class="g"><button id="ejson">Export JSON</button><button id="exls">Download Excel</button><label>Import JSON <input id="ijson" type="file" accept=".json,application/json"></label></div></section>
+<section><h2>Profit / loss per bulan</h2><div class="scroll"><table id="hpl"></table></div><p class="adm"><button id="lalu">Isi nilai bulan lalu</button></p></section>
 <section><h2>Top up per bulan</h2><div class="scroll"><table id="bulan"></table></div></section>
 <section><h2>Riwayat</h2><div class="scroll"><table id="his"></table></div></section>
 </div></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const SUPABASE_URL = 'https://yfyyjolpkjaxmjwkctbo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_8mPni1GZSjKYGoSYzjVs-g_soJa2Wg-';
@@ -68,7 +72,7 @@ function render(){
   const m=isi.reduce((s,a)=>s+modal(a),0), v=isi.reduce((s,a)=>s+a.nilai,0);
   $('total').textContent=rp(tot);
   $('pl').innerHTML=isi.length?`<b class="modal">Modal ${rp(m)}</b><br><b class="pill ${v<m?'loss':'profit'}">${v<m?'Loss −':'Profit +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</b>${isi.length<A.length?'<br><small>Hanya aset yang modalnya sudah diisi</small>':''}`:'Isi modal tiap aset untuk melihat profit/loss.';
-  $('aset').innerHTML=A.map(a=>`<div class="row"><i>${esc(a.name[0])}</i><span>${esc(a.name)}<small>${esc(a.kategori)}, porsi ${tot?(a.nilai/tot*100).toFixed(1):0}%</small><small>${modal(a)==null?'':'Modal '+rp(modal(a))}</small></span><div style="text-align:right"><b>${rp(a.nilai)}</b><small>${untung(a.nilai,modal(a))}</small></div><div class="adm"><button data-nilai="${a.id}">Update nilai</button> <button data-modal="${a.id}">Atur modal</button> <button data-edit="${a.id}">Ganti nama</button> <button data-buang="${a.id}">Hapus</button></div></div>`).join('');
+  $('aset').innerHTML=A.map(a=>`<div class="row">${ikon(a)}<span>${esc(a.name)}<small>${esc(a.kategori)}, porsi ${tot?(a.nilai/tot*100).toFixed(1):0}%</small><small>${modal(a)==null?'':'Modal '+rp(modal(a))}</small></span><div style="text-align:right"><b>${rp(a.nilai)}</b><small>${untung(a.nilai,modal(a))}</small></div><div class="adm"><button data-nilai="${a.id}">Update nilai</button> <button data-modal="${a.id}">Atur modal</button> <button data-edit="${a.id}">Ganti nama</button> <button data-buang="${a.id}">Hapus</button> <button data-logo="${a.id}">Logo</button></div></div>`).join('');
   const dulu=$('as').value;
   $('as').innerHTML=A.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
   if(dulu)$('as').value=dulu;
@@ -76,6 +80,11 @@ function render(){
   T.forEach(t=>{if(t.nominal>0){const k=t.tanggal.slice(0,7);bln[k]=(bln[k]||0)+t.nominal}});
   $('bulan').innerHTML=Object.entries(bln).sort().reverse().map(([k,x])=>`<tr><td>${k}<td>${rp(x)}</tr>`).join('')||'<tr><td>Belum ada top up.</tr>';
   $('his').innerHTML=[...T].reverse().map(t=>`<tr><td>${t.tanggal}<td>${esc(nm(t.aset_id))}<td class="${t.nominal<0?'expense':'income'}">${t.nominal<0?'Tarik':'Top up'} ${rp(Math.abs(t.nominal))}<td>${esc(t.note)}<td class="adm"><button data-hapus="${t.id}">Hapus</button></tr>`).join('')||'<tr><td>Belum ada riwayat.</tr>';
+  const hb=bulanan();
+  $('hpl').innerHTML='<tr><th>Bulan<th>Nilai<th>Modal<th>Profit / loss<th>Dari bulan lalu</tr>'+hb.map((r,i)=>{
+    const w=x=>`<td class="${x<0?'loss':'profit'}">${x<0?'−':'+'}${rp(Math.abs(x))}`;
+    return `<tr><td>${r.Bulan}<td>${rp(r.Nilai)}<td>${rp(r.Modal)}${w(r.PL)}${i?w(r.PL-hb[i-1].PL):'<td>'}</tr>`;
+  }).reverse().join('')||'<tr><td>Belum ada catatan nilai.</tr>';
   const tg=[...new Set(L.map(l=>l.tanggal))],akhir={};
   const titik=tg.map(d=>{L.filter(l=>l.tanggal===d&&l.modal!=null).forEach(l=>akhir[l.aset_id]=l);const x=Object.values(akhir);return[x.reduce((s,l)=>s+l.nilai,0),x.reduce((s,l)=>s+l.modal,0)]});
   chart?.destroy();Chart.defaults.color='#93a8a2';
@@ -105,6 +114,59 @@ $('simpan').onclick=async()=>{
   $('simpan').disabled=true;
   if(await cek(db.from('trade_topup').insert({tanggal:$('tgl').value,aset_id:id,nominal:$('jenis').value==='out'?-n:n,note:$('note').value}))){$('nom').value=$('note').value='';await load()}
   $('simpan').disabled=false;
+};
+const DOMAIN=[[/\bbri\b/i,'bri.co.id'],[/bpd/i,'bpddiy.co.id'],[/jago/i,'jago.com'],[/\bbca\b/i,'bca.co.id'],[/krom/i,'krom.id'],[/superbank/i,'superbank.id'],[/\bneo\b/i,'bankneocommerce.co.id'],[/pluang/i,'pluang.com'],[/pintu/i,'pintu.co.id'],[/ajaib/i,'ajaib.co.id'],[/gotrade/i,'heygotrade.com']];
+function ikon(x){
+  const d=DOMAIN.find(([r])=>r.test(x.name))?.[1], src=x.logo||(d&&`https://www.google.com/s2/favicons?domain=${d}&sz=128`);
+  return `<i>${esc(x.name[0])}${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:''}</i>`;
+}
+document.body.addEventListener('click',e=>{
+  const id=e.target.dataset.logo;if(!id)return;
+  const f=document.createElement('input');f.type='file';f.accept='image/*';
+  f.onchange=async()=>{
+    let img;try{img=await createImageBitmap(f.files[0])}catch{return alert('Gambar tidak bisa dibaca. Pakai PNG atau JPG.')}
+    const c=document.createElement('canvas');c.width=c.height=128;
+    const k=Math.min(128/img.width,128/img.height);
+    c.getContext('2d').drawImage(img,(128-img.width*k)/2,(128-img.height*k)/2,img.width*k,img.height*k);
+    if(await cek(db.from('trade_aset').update({logo:c.toDataURL()}).eq('id',id)))load();
+  };
+  f.click();
+});
+function bulanan(){
+  return [...new Set(L.map(l=>l.tanggal.slice(0,7)))].sort().map(m=>{
+    const x={};L.filter(l=>l.tanggal.slice(0,7)<=m&&l.modal!=null).forEach(l=>x[l.aset_id]=l);
+    const j=f=>Object.values(x).reduce((a,l)=>a+l[f],0);
+    return{Bulan:m,Nilai:j('nilai'),Modal:j('modal'),PL:j('nilai')-j('modal')};
+  });
+}
+$('lalu').onclick=async()=>{
+  const a=A.find(a=>a.id==$('as').value);if(!a)return;
+  const m=prompt(`Aset: ${a.name} (ganti lewat pilihan di form top up).\nBulan yang sudah lewat, format 2026-11`);if(!m)return;
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)||m>=iso(new Date()).slice(0,7))return alert('Format bulan salah.');
+  const nilai=angka('Nilai di akhir bulan itu (Rp)','');if(nilai===null)return;
+  const md=angka('Total modal sampai bulan itu (Rp)','');if(md===null)return;
+  const[y,b]=m.split('-');
+  if(await cek(db.from('trade_log').upsert({tanggal:`${m}-${new Date(+y,+b,0).getDate()}`,aset_id:a.id,nilai,modal:md},{onConflict:'aset_id,tanggal'})))load();
+};
+$('ejson').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'wealthtrade',aset:A,topup:T,log:L})],{type:'application/json'}));
+  a.download=`wealthtrade-backup-${iso(new Date())}.json`;a.click();
+};
+$('exls').onclick=()=>{
+  const wb=XLSX.utils.book_new(),sheet=(n,r)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r),n),nm=id=>A.find(a=>a.id===id)?.name;
+  sheet('Aset',A.map(a=>({Aset:a.name,Kategori:a.kategori,Nilai:a.nilai,Modal:modal(a)??'',ProfitLoss:modal(a)==null?'':a.nilai-modal(a)})));
+  sheet('Bulanan',bulanan());
+  sheet('Top up',T.map(t=>({Tanggal:t.tanggal,Aset:nm(t.aset_id),Nominal:t.nominal,Catatan:t.note||''})));
+  XLSX.writeFile(wb,`wealthtrade-${iso(new Date())}.xlsx`);
+};
+$('ijson').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let data;try{data=JSON.parse(await f.text())}catch{return alert('File bukan JSON yang valid.')}
+  if(data.app!=='wealthtrade'||!data.aset?.length)return alert('Ini bukan backup WealthTrade.');
+  if(!confirm('Ganti SEMUA data WealthTrade dengan isi backup ini?'))return;
+  const{error}=await db.rpc('impor_trade',{data});
+  if(error)return alert('Import gagal, data lama tetap aman: '+error.message);
+  await load();alert('Import berhasil.');
 };
 $('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Password salah.')};
 $('keluar').onclick=()=>db.auth.signOut();
