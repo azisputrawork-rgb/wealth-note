@@ -30,17 +30,18 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 .profit{color:#6ee7a8}.loss{color:#ff9b9b}.hero .modal{color:#cdeee3}.pill{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:30px;background:#0c211bcc;font-size:16px!important}
 .owner{text-align:center;padding:12px 16px;margin-bottom:16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.owner strong{display:block;font-size:clamp(18px,4.5vw,26px);background:linear-gradient(90deg,#6ee7c0,#b9adff);-webkit-background-clip:text;background-clip:text;color:transparent}.owner span{color:var(--mut);font-size:12px}
 .row i{position:relative;overflow:hidden}.row i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.tradingview-widget-container iframe{color-scheme:normal;background:transparent}.kurs{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 18px;margin-bottom:12px;border-radius:18px;background:#0c211bb3}.kurs b{display:block;font-size:24px}#btcubah{font-weight:500}
 </style></head><body><main>
 <div class="owner"><span>Portofolio investasi milik</span><strong>Azis Putra Setyawan</strong><span>Konsisten menabung, sabar bertumbuh. Satu DCA demi satu.</span></div>
 <div class="top"><b>WealthTrade</b><a href="index.html">Buka WealthNote</a><div><span id="login"><input id="pw" type="password" placeholder="Password untuk edit"> <button id="masuk" class="pri">Buka mode edit</button></span><button id="keluar" class="adm">Kunci lagi</button></div></div>
 <h1>Portofolio DCA</h1>
 <div class="layout"><div class="col">
 <div class="hero"><small style="color:#fff">Nilai investasi sekarang</small><div id="total">Memuat…</div><div id="pl"></div></div>
-<section style="overflow:hidden"><h2>Harga pasar BTC dan SPY</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+<section style="overflow:hidden"><h2>Harga pasar BTC dan SPY</h2><div class="kurs"><div><small>Bitcoin dalam Rupiah</small><b id="btcidr">Memuat…</b></div><span id="btcubah"></span></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
 <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="color:var(--mut);font-size:12px">Data dan grafik oleh TradingView</a></div>
 <script src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-{"symbols":[["BTC (IDR)","INDODAX:BTCIDR|1D"],["BTC (USD)","BITSTAMP:BTCUSD|1D"],["SPY","AMEX:SPY|1D"],["USD/IDR","FX_IDC:USDIDR|1D"]],
-"chartOnly":false,"width":"100%","height":420,"locale":"en","colorTheme":"dark","isTransparent":true,"showVolume":false,"scalePosition":"right","chartType":"area",
+{"symbols":[["BTC (USD)","BITSTAMP:BTCUSD|1D"],["SPY","AMEX:SPY|1D"],["USD/IDR","FX_IDC:USDIDR|1D"]],
+"chartOnly":false,"width":"100%","height":420,"locale":"en","colorTheme":"dark","isTransparent":true,"lineColor":"#6ee7a8","topColor":"rgba(110,231,168,0.28)","bottomColor":"rgba(110,231,168,0)","gridLineColor":"rgba(255,255,255,0.06)","widgetFontColor":"#eef5f3","fontColor":"#93a8a2","showVolume":false,"scalePosition":"right","chartType":"area",
 "dateRanges":["1d|1","1m|30","3m|60","12m|1D","60m|1W","all|1M"]}
 </script></div></section>
 <section><h2>Aset</h2><div id="aset"></div><button id="tambah" class="adm">Tambah aset</button></section>
@@ -199,4 +200,19 @@ db.auth.onAuthStateChange((_,s)=>document.body.classList.toggle('admin',s?.user.
 const reload=()=>{clearTimeout(timer);timer=setTimeout(load,400)};
 db.channel('live-trade').on('postgres_changes',{event:'*',schema:'public'},reload).subscribe();
 load();
+</script><script>
+async function hargaBTC(){
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=idr&include_24hr_change=true');
+    if(!r.ok)throw 0;
+    const{idr,idr_24h_change:c}=(await r.json()).bitcoin;
+    document.getElementById('btcidr').textContent='Rp '+Math.round(idr).toLocaleString('id-ID');
+    const el=document.getElementById('btcubah');el.className=c<0?'loss':'profit';
+    el.textContent=`${c<0?'▼':'▲'} ${Math.abs(c).toFixed(2)}% dalam 24 jam · CoinGecko, ${new Date().toLocaleTimeString('id-ID')}`;
+  }catch{
+    const el=document.getElementById('btcidr');if(el.textContent==='Memuat…')el.textContent='Belum bisa dimuat';
+    document.getElementById('btcubah').textContent='Gagal memperbarui, dicoba lagi sebentar.';
+  }
+}
+hargaBTC();setInterval(hargaBTC,60000);
 </script></body></html>
