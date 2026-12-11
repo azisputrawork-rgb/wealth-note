@@ -55,6 +55,7 @@ const EMAIL='admin@wealthnote.app';
 const $=id=>document.getElementById(id), rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const buka=new Set();
 let db,A=[],T=[],L=[],chart,timer;
 async function semua(tabel,urut){
   const all=[];
@@ -72,7 +73,7 @@ function render(){
   const m=isi.reduce((s,a)=>s+modal(a),0), v=isi.reduce((s,a)=>s+a.nilai,0);
   $('total').textContent=rp(tot);
   $('pl').innerHTML=isi.length?`<b class="modal">Modal ${rp(m)}</b><br><b class="pill ${v<m?'loss':'profit'}">${v<m?'Loss −':'Profit +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</b>${isi.length<A.length?'<br><small>Hanya aset yang modalnya sudah diisi</small>':''}`:'Isi modal tiap aset untuk melihat profit/loss.';
-  $('aset').innerHTML=A.map(a=>`<div class="row">${ikon(a)}<span>${esc(a.name)}<small>${esc(a.kategori)}, porsi ${tot?(a.nilai/tot*100).toFixed(1):0}%</small><small>${modal(a)==null?'':'Modal '+rp(modal(a))}</small></span><div style="text-align:right"><b>${rp(a.nilai)}</b><small>${untung(a.nilai,modal(a))}</small></div><div class="adm"><button data-nilai="${a.id}">Update nilai</button> <button data-modal="${a.id}">Atur modal</button> <button data-edit="${a.id}">Ganti nama</button> <button data-buang="${a.id}">Hapus</button> <button data-logo="${a.id}">Logo</button></div></div>`).join('');
+  $('aset').innerHTML=A.map(a=>`<div class="row">${ikon(a)}<span>${esc(a.name)}<small>${esc(a.kategori)}, porsi ${tot?(a.nilai/tot*100).toFixed(1):0}%</small><small>${modal(a)==null?'':'Modal '+rp(modal(a))}</small></span><div style="text-align:right"><b>${rp(a.nilai)}</b><small>${untung(a.nilai,modal(a))}</small></div><div class="adm"><button data-nilai="${a.id}">Update nilai</button> <button data-modal="${a.id}">Atur modal</button> <button data-edit="${a.id}">Ganti nama</button> <button data-buang="${a.id}">Hapus</button> <button data-logo="${a.id}">Logo</button></div></div><button data-riwayat="${a.id}">${buka.has(a.id)?'Tutup riwayat':'Riwayat profit/loss'}</button>${buka.has(a.id)?riwayat(a):''}`).join('');
   const dulu=$('as').value;
   $('as').innerHTML=A.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
   if(dulu)$('as').value=dulu;
@@ -131,6 +132,21 @@ document.body.addEventListener('click',e=>{
     if(await cek(db.from('trade_aset').update({logo:c.toDataURL()}).eq('id',id)))load();
   };
   f.click();
+});
+function riwayat(a){
+  const bln={};L.filter(l=>l.aset_id===a.id&&l.modal!=null).forEach(l=>bln[l.tanggal.slice(0,7)]=l);
+  let lalu=null;
+  const w=(x,p='')=>`<td class="${x<0?'loss':'profit'}">${x<0?'−':'+'}${rp(Math.abs(x))}${p}`;
+  const rows=Object.keys(bln).sort().map(m=>{
+    const l=bln[m],pl=l.nilai-l.modal,beda=lalu===null?null:pl-lalu;lalu=pl;
+    return `<tr><td>${m}<td>${rp(l.nilai)}<td>${rp(l.modal)}${w(pl,l.modal>0?` (${(pl/l.modal*100).toFixed(2)}%)`:'')}${beda===null?'<td>':w(beda)}</tr>`;
+  }).reverse().join('');
+  return `<div class="scroll" style="overflow:auto"><table><tr><th>Bulan<th>Nilai<th>Modal<th>Profit / loss<th>Dari catatan sebelumnya</tr>${rows||'<tr><td colspan="5">Belum ada catatan. Atur modal atau update nilai dulu.</tr>'}</table></div><button class="adm" data-isi="${a.id}">Isi bulan lalu</button>`;
+}
+document.body.addEventListener('click',e=>{
+  const{riwayat:r,isi}=e.target.dataset;
+  if(r){buka.has(+r)?buka.delete(+r):buka.add(+r);render()}
+  if(isi){$('as').value=isi;$('lalu').click()}
 });
 function bulanan(){
   return [...new Set(L.map(l=>l.tanggal.slice(0,7)))].sort().map(m=>{
