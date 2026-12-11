@@ -36,6 +36,13 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 <h1>Portofolio DCA</h1>
 <div class="layout"><div class="col">
 <div class="hero"><small style="color:#fff">Nilai investasi sekarang</small><div id="total">Memuat…</div><div id="pl"></div></div>
+<section style="overflow:hidden"><h2>Harga pasar BTC dan SPY</h2><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+<div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="color:var(--mut);font-size:12px">Data dan grafik oleh TradingView</a></div>
+<script src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+{"symbols":[["BTC (IDR)","INDODAX:BTCIDR|1D"],["BTC (USD)","BITSTAMP:BTCUSD|1D"],["SPY","AMEX:SPY|1D"],["USD/IDR","FX_IDC:USDIDR|1D"]],
+"chartOnly":false,"width":"100%","height":420,"locale":"en","colorTheme":"dark","isTransparent":true,"showVolume":false,"scalePosition":"right","chartType":"area",
+"dateRanges":["1d|1","1m|30","3m|60","12m|1D","60m|1W","all|1M"]}
+</script></div></section>
 <section><h2>Aset</h2><div id="aset"></div><button id="tambah" class="adm">Tambah aset</button></section>
 <section><h2>Nilai dan modal dari waktu ke waktu</h2><div style="height:260px"><canvas id="grafik"></canvas></div></section>
 </div><div class="col">
