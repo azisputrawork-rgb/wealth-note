@@ -1,12 +1,10 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WealthTrade</title><link rel="icon" href="/trade-192.png"><link rel="apple-touch-icon" href="/trade-180.png"><link rel="manifest" href="/trade.json"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="WealthTrade">
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WealthTrade</title><link rel="icon" href="/trade2-192.png"><link rel="apple-touch-icon" href="/trade2-180.png"><link rel="manifest" href="/trade.json"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="WealthTrade">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--panel:#070b14;--ink:#e8e8e8;--mut:#8b93a7;--line:#252c3d;--amb:#ff9f1c;--grn:#00d26a;--red:#ff4d4d;--cy:#38d6ff;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh;background:#000;color:var(--ink);font:12.5px/1.45 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
-main{max-width:1400px;margin:auto;padding:10px 10px 30px 62px}
-nav{position:fixed;left:8px;top:96px;display:grid;gap:4px}
-nav a{width:40px;height:34px;display:grid;place-items:center;background:#161c2b;border:1px solid #3a4560;color:var(--amb);text-decoration:none;font-size:16px}nav a:hover,nav a:focus{background:var(--amb);color:#000}
+main{max-width:1400px;margin:auto;padding:10px 10px 30px}
 .owner{background:#2a1600;border:1px solid var(--amb);padding:7px 12px;margin-bottom:8px;text-align:center}.owner strong{color:var(--amb);font-size:clamp(13px,3.4vw,17px);font-weight:600;letter-spacing:.04em}
 .top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;background:#0c1120;border:1px solid var(--line);padding:6px 10px;margin-bottom:8px}
 .top b{color:var(--amb);font-weight:600;text-transform:uppercase;letter-spacing:.08em}.top b::before{content:"";display:inline-block;width:22px;height:22px;margin-right:8px;vertical-align:-6px;background:center/cover}
@@ -30,15 +28,15 @@ button.on{background:var(--amb);color:#000;border-color:var(--amb);font-weight:6
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--amb);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
 .income,.profit{color:var(--grn)}.expense,.loss{color:var(--red)}.scroll{max-height:260px;overflow:auto}
 .row{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.row span{flex:1;min-width:110px}.row small{display:block}.row button{padding:2px 8px}
-.row i{width:32px;height:32px;flex:none;background:#1a2236;border:1px solid #333d57;display:grid;place-items:center;font-style:normal;color:var(--amb);position:relative;overflow:hidden}.row i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.row i{width:32px;height:32px;flex:none;background:#120a00;border:1px solid #6b4a1a;display:grid;place-items:center;font-style:normal;color:var(--amb);position:relative;overflow:hidden}.row i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;filter:grayscale(1) invert(1) sepia(1) saturate(6)}
 #leg .row i{width:10px;height:10px;border:0}.donut{position:relative;max-width:200px;margin:12px auto}#mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:600;pointer-events:none}
 .geser{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:16px;padding:4px 2px}.diseret{background:#2a1600}
 details{margin-top:10px}summary{cursor:pointer;color:var(--amb)}
 .kurs{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 12px;margin-bottom:8px;background:#000;border:1px solid var(--line)}.kurs b{display:block;font-size:20px;color:var(--amb)}
 .tradingview-widget-container iframe{color-scheme:normal;background:transparent}
 body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
-@media(max-width:900px){main{padding:8px}nav{display:none}.layout{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
-.top b::before{background-image:url(/trade-192.png)}
+@media(max-width:900px){main{padding:8px}.layout{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+.top b::before{background-image:url(/trade2-192.png)}
 </style></head><body><main>
 <div class="owner"><strong>Azis Putra Setyawan's investment portfolio</strong></div>
 <div class="top"><b>WealthTrade</b><span id="jam"></span><a href="index.html">Open WealthNote</a><div><span id="login"><input id="pw" type="password" placeholder="Edit password"> <button id="masuk" class="pri">Unlock edit mode</button></span><button id="keluar" class="adm">Lock</button></div></div>
