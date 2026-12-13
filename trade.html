@@ -1,57 +1,65 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WealthTrade</title><link rel="icon" href="/trade-192.png"><link rel="apple-touch-icon" href="/trade-180.png"><link rel="manifest" href="/trade.json"><meta name="theme-color" content="#121615"><meta name="apple-mobile-web-app-title" content="WealthTrade">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WealthTrade</title><link rel="icon" href="/trade-192.png"><link rel="apple-touch-icon" href="/trade-180.png"><link rel="manifest" href="/trade.json"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="WealthTrade">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--card:#ffffff0d;--ink:#eef5f3;--mut:#93a8a2;--line:#ffffff18;--teal:#3fae93;--vio:#8b7af0;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.5 Poppins,sans-serif;background:radial-gradient(900px 700px at 100% 0,#1d5746,transparent),radial-gradient(700px 600px at 0 50%,#143a30,transparent),#121615;background-attachment:fixed}
-main{max-width:1240px;margin:auto;padding:20px 20px 40px 92px}
-nav{position:fixed;left:18px;top:110px;display:grid;gap:6px;background:var(--card);padding:6px;border-radius:40px}
-nav a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);text-decoration:none;font-size:20px}nav a:hover,nav a:focus{background:#fff;color:#14604c}
-.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}.top b{font-size:18px;font-weight:500}.top b::before{content:"";display:inline-block;width:22px;height:22px;margin-right:10px;vertical-align:-4px;border-radius:7px;background:linear-gradient(135deg,var(--teal),var(--vio))}
-h1{font-size:34px;font-weight:400;margin:18px 0 12px}h2{font-size:18px;font-weight:500;margin:0 0 12px}
-.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
-.col{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-section{background:var(--card);border-radius:24px;padding:20px;overflow-x:auto;min-width:0}
-.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.stat b{display:block;font-size:26px;font-weight:500}.stat small,small{color:var(--mut)}.badge{float:right;background:var(--teal);color:#fff;border-radius:20px;padding:5px 14px}.badge.v{background:var(--vio)}
-.hero{background:linear-gradient(140deg,#48b598,#1d6350);border-radius:24px;padding:24px}#total{font-size:clamp(26px,3vw,36px);font-weight:700;overflow-wrap:anywhere}#kat{font-size:12px;opacity:.85}
-input,select,button{font:inherit;color:var(--ink);background:#ffffff10;border:1px solid transparent;border-radius:30px;padding:10px 16px;min-width:0;max-width:100%}
-option{background:#17241f}button{cursor:pointer}button.on,.pri{background:var(--teal);color:#fff}:focus-visible{outline:2px solid var(--vio)}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--mut)}
-.income{color:#62d6b8}.expense{color:#b3a6ff}.scroll{max-height:260px;overflow:auto}
-.row{display:flex;gap:12px;align-items:center;padding:9px 0;flex-wrap:wrap}.row i{width:40px;height:40px;flex:none;border-radius:50%;background:#3fae9333;display:grid;place-items:center;font-style:normal}.row span{flex:1;min-width:110px}.row small{display:block;font-size:12px}.row button{padding:3px 12px;font-size:12px}
-.donut{position:relative;max-width:210px;margin:auto}#mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:500;pointer-events:none}
-#leg .row{padding:4px 0}#leg i{width:10px;height:10px}#leg strong{font-size:16px}
+:root{--bg:#000;--panel:#070b14;--ink:#e8e8e8;--mut:#8b93a7;--line:#252c3d;--amb:#ff9f1c;--grn:#00d26a;--red:#ff4d4d;--cy:#38d6ff;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:#000;color:var(--ink);font:12.5px/1.45 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+main{max-width:1400px;margin:auto;padding:10px 10px 30px 62px}
+nav{position:fixed;left:8px;top:96px;display:grid;gap:4px}
+nav a{width:40px;height:34px;display:grid;place-items:center;background:#161c2b;border:1px solid #3a4560;color:var(--amb);text-decoration:none;font-size:16px}nav a:hover,nav a:focus{background:var(--amb);color:#000}
+.owner{background:#2a1600;border:1px solid var(--amb);padding:7px 12px;margin-bottom:8px;text-align:center}.owner strong{color:var(--amb);font-size:clamp(13px,3.4vw,17px);font-weight:600;letter-spacing:.04em}
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;background:#0c1120;border:1px solid var(--line);padding:6px 10px;margin-bottom:8px}
+.top b{color:var(--amb);font-weight:600;text-transform:uppercase;letter-spacing:.08em}.top b::before{content:"";display:inline-block;width:22px;height:22px;margin-right:8px;vertical-align:-6px;background:center/cover}
+.top a{color:var(--cy);text-decoration:none}.top a::after{content:" <GO>";color:var(--amb)}.top>div{margin-left:auto}#jam{color:var(--mut)}
+h1{font-size:12px;font-weight:600;color:var(--amb);text-transform:uppercase;letter-spacing:.14em;margin:0 0 8px}
+h2{margin:-12px -12px 10px;padding:3px 10px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:linear-gradient(#b85f00,#7a3f00)}
+section{background:var(--panel);border:1px solid #6b4a1a;padding:12px;overflow-x:auto;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px;align-items:start}.col{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.stat b{display:block;font-size:20px;color:var(--amb);font-weight:600}small{color:var(--mut)}
+.badge{float:right;background:#0a7d3c;color:#fff;padding:1px 8px}.badge.v{background:#a31f1f}
+.hero{background:#000;border:1px solid var(--amb);padding:12px}.hero small{color:var(--amb)!important;text-transform:uppercase;letter-spacing:.1em}
+#total{font-size:clamp(24px,3.4vw,34px);font-weight:600;color:var(--amb);overflow-wrap:anywhere}
+#kat{display:grid;gap:3px;margin-top:8px}.chip{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;padding:4px 8px;background:#0b1020;border-left:3px solid currentColor}
+.hero .modal{color:var(--cy)}.pill{display:inline-block;margin-top:4px;padding:2px 10px;background:#0b1020;border:1px solid currentColor;font-size:14px!important}
+input,select,button{font:inherit;color:var(--ink);background:#0d1424;border:1px solid #333d57;border-radius:0;padding:6px 9px;min-width:0;max-width:100%}
+input:focus,select:focus,:focus-visible{outline:1px solid var(--amb)}option{background:#0d1424}
+button{cursor:pointer;color:var(--amb);background:#161c2b;border-color:#3a4560;text-transform:uppercase;font-size:11px;letter-spacing:.04em}button:hover{background:#222b42}
+button.on{background:var(--amb);color:#000;border-color:var(--amb);font-weight:600}.pri{background:#0a7d3c;color:#fff;border-color:#0f9d4d}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--amb);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.income,.profit{color:var(--grn)}.expense,.loss{color:var(--red)}.scroll{max-height:260px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.row span{flex:1;min-width:110px}.row small{display:block}.row button{padding:2px 8px}
+.row i{width:32px;height:32px;flex:none;background:#1a2236;border:1px solid #333d57;display:grid;place-items:center;font-style:normal;color:var(--amb);position:relative;overflow:hidden}.row i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+#leg .row i{width:10px;height:10px;border:0}.donut{position:relative;max-width:200px;margin:12px auto}#mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:600;pointer-events:none}
+.geser{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:16px;padding:4px 2px}.diseret{background:#2a1600}
+details{margin-top:10px}summary{cursor:pointer;color:var(--amb)}
+.kurs{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 12px;margin-bottom:8px;background:#000;border:1px solid var(--line)}.kurs b{display:block;font-size:20px;color:var(--amb)}
+.tradingview-widget-container iframe{color-scheme:normal;background:transparent}
 body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
-@media(max-width:900px){main{padding:14px}nav{display:none}.layout{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
-.geser{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:6px 2px}.diseret{background:#3fae9333;border-radius:14px}
-.top a{color:var(--ink)}.hero b{font-size:20px}main{padding-left:20px}@media(max-width:900px){main{padding:14px}}
-.top b::before{background:url(/trade-192.png) center/cover;width:32px;height:32px;vertical-align:-10px;border-radius:9px}
-.profit{color:#6ee7a8}.loss{color:#ff9b9b}.hero .modal{color:#cdeee3}.pill{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:30px;background:#0c211bcc;font-size:16px!important}
-.owner{text-align:center;padding:12px 16px;margin-bottom:16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.owner strong{display:block;font-size:clamp(18px,4.5vw,26px);background:linear-gradient(90deg,#6ee7c0,#b9adff);-webkit-background-clip:text;background-clip:text;color:transparent}.owner span{color:var(--mut);font-size:12px}
-.row i{position:relative;overflow:hidden}.row i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
-.tradingview-widget-container iframe{color-scheme:normal;background:transparent}.kurs{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 18px;margin-bottom:12px;border-radius:18px;background:#0c211bb3}.kurs b{display:block;font-size:24px}#btcubah{font-weight:500}
+@media(max-width:900px){main{padding:8px}nav{display:none}.layout{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+.top b::before{background-image:url(/trade-192.png)}
 </style></head><body><main>
-<div class="owner"><span>Portofolio investasi milik</span><strong>Azis Putra Setyawan</strong><span>Konsisten menabung, sabar bertumbuh. Satu DCA demi satu.</span></div>
-<div class="top"><b>WealthTrade</b><a href="index.html">Buka WealthNote</a><div><span id="login"><input id="pw" type="password" placeholder="Password untuk edit"> <button id="masuk" class="pri">Buka mode edit</button></span><button id="keluar" class="adm">Kunci lagi</button></div></div>
-<h1>Portofolio DCA</h1>
+<div class="owner"><strong>Azis Putra Setyawan's investment portfolio</strong></div>
+<div class="top"><b>WealthTrade</b><span id="jam"></span><a href="index.html">Open WealthNote</a><div><span id="login"><input id="pw" type="password" placeholder="Edit password"> <button id="masuk" class="pri">Unlock edit mode</button></span><button id="keluar" class="adm">Lock</button></div></div>
+<h1>DCA portfolio</h1>
 <div class="layout"><div class="col">
-<div class="hero"><small style="color:#fff">Nilai investasi sekarang</small><div id="total">Memuat…</div><div id="pl"></div></div>
-<section style="overflow:hidden"><h2>Harga pasar BTC dan SPY</h2><div class="kurs"><div><small>Bitcoin dalam Rupiah</small><b id="btcidr">Memuat…</b></div><span id="btcubah"></span></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
-<div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="color:var(--mut);font-size:12px">Data dan grafik oleh TradingView</a></div>
+<div class="hero"><small style="color:#fff">Current investment value</small><div id="total">Loading…</div><div id="pl"></div></div>
+<section style="overflow:hidden"><h2>Market prices: BTC and SPY</h2><div class="kurs"><div><small>Bitcoin in Rupiah</small><b id="btcidr">Loading…</b></div><span id="btcubah"></span></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+<div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="color:var(--mut);font-size:12px">Data and charts by TradingView</a></div>
 <script src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
 {"symbols":[["BTC (USD)","BITSTAMP:BTCUSD|1D"],["SPY","AMEX:SPY|1D"],["USD/IDR","FX_IDC:USDIDR|1D"]],
-"chartOnly":false,"width":"100%","height":420,"locale":"en","colorTheme":"dark","isTransparent":true,"lineColor":"#6ee7a8","topColor":"rgba(110,231,168,0.28)","bottomColor":"rgba(110,231,168,0)","gridLineColor":"rgba(255,255,255,0.06)","widgetFontColor":"#eef5f3","fontColor":"#93a8a2","showVolume":false,"scalePosition":"right","chartType":"area",
+"chartOnly":false,"width":"100%","height":420,"locale":"en","colorTheme":"dark","isTransparent":true,"lineColor":"#ff9f1c","topColor":"rgba(255,159,28,0.25)","bottomColor":"rgba(255,159,28,0)","gridLineColor":"rgba(255,255,255,0.06)","widgetFontColor":"#eef5f3","fontColor":"#93a8a2","showVolume":false,"scalePosition":"right","chartType":"area",
 "dateRanges":["1d|1","1m|30","3m|60","12m|1D","60m|1W","all|1M"]}
 </script></div></section>
-<section><h2>Aset</h2><div id="aset"></div><button id="tambah" class="adm">Tambah aset</button></section>
-<section><h2>Nilai dan modal dari waktu ke waktu</h2><div style="height:260px"><canvas id="grafik"></canvas></div></section>
+<section><h2>Assets</h2><div id="aset"></div><button id="tambah" class="adm">Add asset</button></section>
+<section><h2>Value and capital over time</h2><div style="height:260px"><canvas id="grafik"></canvas></div></section>
 </div><div class="col">
-<section class="adm"><h2>Catat top up</h2><div class="g"><select id="jenis"><option value="in">Top up</option><option value="out">Tarik / jual</option></select><input id="tgl" type="date"><select id="as" aria-label="Aset"></select><input id="nom" type="number" min="1" placeholder="Nominal (Rp)"><input id="note" placeholder="Catatan"><button id="simpan" class="pri">Simpan</button></div><small>Data WealthTrade terpisah dari WealthNote.</small></section>
-<section class="adm"><h2>Backup dan unduh</h2><div class="g"><button id="ejson">Export JSON</button><button id="exls">Download Excel</button><label>Import JSON <input id="ijson" type="file" accept=".json,application/json"></label></div></section>
-<section><h2>Profit / loss per bulan</h2><div class="scroll"><table id="hpl"></table></div><p class="adm"><button id="lalu">Isi nilai bulan lalu</button></p></section>
-<section><h2>Top up per bulan</h2><div class="scroll"><table id="bulan"></table></div></section>
-<section><h2>Riwayat</h2><div class="scroll"><table id="his"></table></div></section>
+<section class="adm"><h2>Record top up</h2><div class="g"><select id="jenis"><option value="in">Top up</option><option value="out">Withdraw / sell</option></select><input id="tgl" type="date"><select id="as" aria-label="Asset"></select><input id="nom" type="number" min="1" placeholder="Amount (Rp)"><input id="note" placeholder="Note"><button id="simpan" class="pri">Save</button></div><small>WealthTrade data is separate from WealthNote.</small></section>
+<section class="adm"><h2>Backup and download</h2><div class="g"><button id="ejson">Export JSON</button><button id="exls">Download Excel</button><label>Import JSON <input id="ijson" type="file" accept=".json,application/json"></label></div></section>
+<section><h2>Profit / loss by month</h2><div class="scroll"><table id="hpl"></table></div><p class="adm"><button id="lalu">Fill in past month value</button></p></section>
+<section><h2>Top ups by month</h2><div class="scroll"><table id="bulan"></table></div></section>
+<section><h2>History</h2><div class="scroll"><table id="his"></table></div></section>
 </div></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -71,55 +79,55 @@ async function semua(tabel,urut){
 }
 async function load(){
   try{[A,T,L]=await Promise.all([semua('trade_aset','id'),semua('trade_topup','tanggal'),semua('trade_log','tanggal')]);render()}
-  catch(e){$('total').textContent='Gagal memuat';$('pl').textContent=e.message}
+  catch(e){$('total').textContent='Failed to load';$('pl').textContent=e.message}
 }
 const arus=id=>T.filter(t=>t.aset_id===id).reduce((s,t)=>s+t.nominal,0);
 const modal=a=>a.modal_awal==null?null:a.modal_awal+arus(a.id);
-const untung=(v,m)=>m==null?'Modal belum diisi':`<span class="${v<m?'loss':'profit'}">${v<m?'Loss −':'Profit +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</span>`;
+const untung=(v,m)=>m==null?'Capital not set':`<span class="${v<m?'loss':'profit'}">${v<m?'Loss −':'Profit +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</span>`;
 function render(){
   const tot=A.reduce((s,a)=>s+a.nilai,0), isi=A.filter(a=>modal(a)!=null), nm=id=>A.find(a=>a.id===id)?.name||'';
   const m=isi.reduce((s,a)=>s+modal(a),0), v=isi.reduce((s,a)=>s+a.nilai,0);
   $('total').textContent=rp(tot);
-  $('pl').innerHTML=isi.length?`<b class="modal">Modal ${rp(m)}</b><br><b class="pill ${v<m?'loss':'profit'}">${v<m?'Loss −':'Profit +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</b>${isi.length<A.length?'<br><small>Hanya aset yang modalnya sudah diisi</small>':''}`:'Isi modal tiap aset untuk melihat profit/loss.';
-  $('aset').innerHTML=A.map(a=>`<div class="row">${ikon(a)}<span>${esc(a.name)}<small>${esc(a.kategori)}, porsi ${tot?(a.nilai/tot*100).toFixed(1):0}%</small><small>${modal(a)==null?'':'Modal '+rp(modal(a))}</small></span><div style="text-align:right"><b>${rp(a.nilai)}</b><small>${untung(a.nilai,modal(a))}</small></div><div class="adm"><button data-nilai="${a.id}">Update nilai</button> <button data-modal="${a.id}">Atur modal</button> <button data-edit="${a.id}">Ganti nama</button> <button data-buang="${a.id}">Hapus</button> <button data-logo="${a.id}">Logo</button></div></div><button data-riwayat="${a.id}">${buka.has(a.id)?'Tutup riwayat':'Riwayat profit/loss'}</button>${buka.has(a.id)?riwayat(a):''}`).join('');
+  $('pl').innerHTML=isi.length?`<b class="modal">Capital ${rp(m)}</b><br><b class="pill ${v<m?'loss':'profit'}">${v<m?'Loss −':'Profit +'}${rp(Math.abs(v-m))}${m>0?` (${((v-m)/m*100).toFixed(2)}%)`:''}</b>${isi.length<A.length?'<br><small>Only assets with capital set</small>':''}`:'Set capital for each asset to see profit/loss.';
+  $('aset').innerHTML=A.map(a=>`<div class="row">${ikon(a)}<span>${esc(a.name)}<small>${esc(a.kategori)}, weight ${tot?(a.nilai/tot*100).toFixed(1):0}%</small><small>${modal(a)==null?'':'Capital '+rp(modal(a))}</small></span><div style="text-align:right"><b>${rp(a.nilai)}</b><small>${untung(a.nilai,modal(a))}</small></div><div class="adm"><button data-nilai="${a.id}">Update value</button> <button data-modal="${a.id}">Set capital</button> <button data-edit="${a.id}">Rename</button> <button data-buang="${a.id}">Delete</button> <button data-logo="${a.id}">Logo</button></div></div><button data-riwayat="${a.id}">${buka.has(a.id)?'Hide history':'Profit/loss history'}</button>${buka.has(a.id)?riwayat(a):''}`).join('');
   const dulu=$('as').value;
   $('as').innerHTML=A.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
   if(dulu)$('as').value=dulu;
   const bln={};
   T.forEach(t=>{if(t.nominal>0){const k=t.tanggal.slice(0,7);bln[k]=(bln[k]||0)+t.nominal}});
-  $('bulan').innerHTML=Object.entries(bln).sort().reverse().map(([k,x])=>`<tr><td>${k}<td>${rp(x)}</tr>`).join('')||'<tr><td>Belum ada top up.</tr>';
-  $('his').innerHTML=[...T].reverse().map(t=>`<tr><td>${t.tanggal}<td>${esc(nm(t.aset_id))}<td class="${t.nominal<0?'expense':'income'}">${t.nominal<0?'Tarik':'Top up'} ${rp(Math.abs(t.nominal))}<td>${esc(t.note)}<td class="adm"><button data-hapus="${t.id}">Hapus</button></tr>`).join('')||'<tr><td>Belum ada riwayat.</tr>';
+  $('bulan').innerHTML=Object.entries(bln).sort().reverse().map(([k,x])=>`<tr><td>${k}<td>${rp(x)}</tr>`).join('')||'<tr><td>No top ups yet.</tr>';
+  $('his').innerHTML=[...T].reverse().map(t=>`<tr><td>${t.tanggal}<td>${esc(nm(t.aset_id))}<td class="${t.nominal<0?'expense':'income'}">${t.nominal<0?'Withdraw':'Top up'} ${rp(Math.abs(t.nominal))}<td>${esc(t.note)}<td class="adm"><button data-hapus="${t.id}">Delete</button></tr>`).join('')||'<tr><td>No history yet.</tr>';
   const hb=bulanan();
-  $('hpl').innerHTML='<tr><th>Bulan<th>Nilai<th>Modal<th>Profit / loss<th>Dari bulan lalu</tr>'+hb.map((r,i)=>{
+  $('hpl').innerHTML='<tr><th>Month<th>Value<th>Capital<th>Profit / loss<th>Change vs last month</tr>'+hb.map((r,i)=>{
     const w=x=>`<td class="${x<0?'loss':'profit'}">${x<0?'−':'+'}${rp(Math.abs(x))}`;
-    return `<tr><td>${r.Bulan}<td>${rp(r.Nilai)}<td>${rp(r.Modal)}${w(r.PL)}${i?w(r.PL-hb[i-1].PL):'<td>'}</tr>`;
-  }).reverse().join('')||'<tr><td>Belum ada catatan nilai.</tr>';
+    return `<tr><td>${r.Month}<td>${rp(r.Value)}<td>${rp(r.Capital)}${w(r.PL)}${i?w(r.PL-hb[i-1].PL):'<td>'}</tr>`;
+  }).reverse().join('')||'<tr><td>No value records yet.</tr>';
   const tg=[...new Set(L.map(l=>l.tanggal))],akhir={};
   const titik=tg.map(d=>{L.filter(l=>l.tanggal===d&&l.modal!=null).forEach(l=>akhir[l.aset_id]=l);const x=Object.values(akhir);return[x.reduce((s,l)=>s+l.nilai,0),x.reduce((s,l)=>s+l.modal,0)]});
-  chart?.destroy();Chart.defaults.color='#93a8a2';
-  chart=new Chart($('grafik'),{type:'line',data:{labels:tg,datasets:[['Nilai','#3fae93'],['Modal','#8b7af0']].map(([l,c],i)=>({label:l,data:titik.map(p=>p[i]),borderColor:c,backgroundColor:c,tension:.25}))},options:{maintainAspectRatio:false}});
+  chart?.destroy();Chart.defaults.color='#8b93a7';Chart.defaults.font.family='IBM Plex Mono';
+  chart=new Chart($('grafik'),{type:'line',data:{labels:tg,datasets:[['Value','#ff9f1c'],['Capital','#38d6ff']].map(([l,c],i)=>({label:l,data:titik.map(p=>p[i]),borderColor:c,backgroundColor:c,tension:.25}))},options:{maintainAspectRatio:false,scales:{x:{grid:{color:'#252c3d'}},y:{grid:{color:'#252c3d'},ticks:{callback:v=>v/1e6+'M'}}}}});
 }
-async function cek(q){const{error,data}=await q.select();if(error||!data.length){alert('Gagal: '+(error?.message||'tidak ada akses'));return false}return true}
-const angka=(judul,awal)=>{const x=prompt(judul,awal);if(x===null)return null;const s=x.replace(/[.\s]|Rp/g,'');if(/^\d+$/.test(s))return +s;alert('Isi angka saja.');return null};
+async function cek(q){const{error,data}=await q.select();if(error||!data.length){alert('Failed: '+(error?.message||'no access'));return false}return true}
+const angka=(judul,awal)=>{const x=prompt(judul,awal);if(x===null)return null;const s=x.replace(/[.\s]|Rp/g,'');if(/^\d+$/.test(s))return +s;alert('Numbers only.');return null};
 document.body.addEventListener('click',async e=>{
   const{nilai,modal:md,edit,buang,hapus}=e.target.dataset;
-  if(hapus){if(confirm('Hapus catatan top up ini?')&&await cek(db.from('trade_topup').delete().eq('id',hapus)))load();return}
-  if(buang){if(confirm('Hapus aset ini beserta riwayatnya?')&&await cek(db.from('trade_aset').delete().eq('id',buang)))load();return}
+  if(hapus){if(confirm('Delete this top-up record?')&&await cek(db.from('trade_topup').delete().eq('id',hapus)))load();return}
+  if(buang){if(confirm('Delete this asset and its history?')&&await cek(db.from('trade_aset').delete().eq('id',buang)))load();return}
   const a=A.find(a=>a.id==(nilai||md||edit));if(!a)return;
-  if(edit){const name=prompt('Nama aset',a.name)?.trim();if(name&&await cek(db.from('trade_aset').update({name}).eq('id',a.id)))load();return}
+  if(edit){const name=prompt('Asset name',a.name)?.trim();if(name&&await cek(db.from('trade_aset').update({name}).eq('id',a.id)))load();return}
   let v=a.nilai,m=modal(a),ubah;
-  if(nilai){v=angka(`Nilai ${a.name} sekarang (Rp)`,v);if(v===null)return;ubah={nilai:v}}
-  else{m=angka(`Total modal yang sudah kamu setor ke ${a.name} sampai sekarang (Rp)`,m??'');if(m===null)return;ubah={modal_awal:m-arus(a.id)}}
+  if(nilai){v=angka(`Current value of ${a.name} (Rp)`,v);if(v===null)return;ubah={nilai:v}}
+  else{m=angka(`Total capital you have invested in ${a.name} so far (Rp)`,m??'');if(m===null)return;ubah={modal_awal:m-arus(a.id)}}
   if(await cek(db.from('trade_aset').update(ubah).eq('id',a.id))){await cek(db.from('trade_log').upsert({tanggal:iso(new Date()),aset_id:a.id,nilai:v,modal:m},{onConflict:'aset_id,tanggal'}));load()}
 });
 $('tambah').onclick=async()=>{
-  const name=prompt('Nama aset baru')?.trim();if(!name)return;
-  const kategori=prompt('Kategori (misalnya BTC atau ETF SPY)','BTC')?.trim();if(!kategori)return;
+  const name=prompt('New asset name')?.trim();if(!name)return;
+  const kategori=prompt('Category (e.g. BTC or ETF SPY)','BTC')?.trim();if(!kategori)return;
   if(await cek(db.from('trade_aset').insert({name,kategori})))load();
 };
 $('simpan').onclick=async()=>{
   const n=Math.round(+$('nom').value),id=+$('as').value;
-  if(!(n>0)||!id||!$('tgl').value)return alert('Isi tanggal, aset, dan nominal.');
+  if(!(n>0)||!id||!$('tgl').value)return alert('Fill in date, asset, and amount.');
   $('simpan').disabled=true;
   if(await cek(db.from('trade_topup').insert({tanggal:$('tgl').value,aset_id:id,nominal:$('jenis').value==='out'?-n:n,note:$('note').value}))){$('nom').value=$('note').value='';await load()}
   $('simpan').disabled=false;
@@ -133,7 +141,7 @@ document.body.addEventListener('click',e=>{
   const id=e.target.dataset.logo;if(!id)return;
   const f=document.createElement('input');f.type='file';f.accept='image/*';
   f.onchange=async()=>{
-    let img;try{img=await createImageBitmap(f.files[0])}catch{return alert('Gambar tidak bisa dibaca. Pakai PNG atau JPG.')}
+    let img;try{img=await createImageBitmap(f.files[0])}catch{return alert('Image could not be read. Use PNG or JPG.')}
     const c=document.createElement('canvas');c.width=c.height=128;
     const k=Math.min(128/img.width,128/img.height);
     c.getContext('2d').drawImage(img,(128-img.width*k)/2,(128-img.height*k)/2,img.width*k,img.height*k);
@@ -149,7 +157,7 @@ function riwayat(a){
     const l=bln[m],pl=l.nilai-l.modal,beda=lalu===null?null:pl-lalu;lalu=pl;
     return `<tr><td>${m}<td>${rp(l.nilai)}<td>${rp(l.modal)}${w(pl,l.modal>0?` (${(pl/l.modal*100).toFixed(2)}%)`:'')}${beda===null?'<td>':w(beda)}</tr>`;
   }).reverse().join('');
-  return `<div class="scroll" style="overflow:auto"><table><tr><th>Bulan<th>Nilai<th>Modal<th>Profit / loss<th>Dari catatan sebelumnya</tr>${rows||'<tr><td colspan="5">Belum ada catatan. Atur modal atau update nilai dulu.</tr>'}</table></div><button class="adm" data-isi="${a.id}">Isi bulan lalu</button>`;
+  return `<div class="scroll" style="overflow:auto"><table><tr><th>Month<th>Value<th>Capital<th>Profit / loss<th>Change vs previous record</tr>${rows||'<tr><td colspan="5">No records yet. Set capital or update value first.</tr>'}</table></div><button class="adm" data-isi="${a.id}">Fill in past month</button>`;
 }
 document.body.addEventListener('click',e=>{
   const{riwayat:r,isi}=e.target.dataset;
@@ -160,15 +168,15 @@ function bulanan(){
   return [...new Set(L.map(l=>l.tanggal.slice(0,7)))].sort().map(m=>{
     const x={};L.filter(l=>l.tanggal.slice(0,7)<=m&&l.modal!=null).forEach(l=>x[l.aset_id]=l);
     const j=f=>Object.values(x).reduce((a,l)=>a+l[f],0);
-    return{Bulan:m,Nilai:j('nilai'),Modal:j('modal'),PL:j('nilai')-j('modal')};
+    return{Month:m,Value:j('nilai'),Capital:j('modal'),PL:j('nilai')-j('modal')};
   });
 }
 $('lalu').onclick=async()=>{
   const a=A.find(a=>a.id==$('as').value);if(!a)return;
-  const m=prompt(`Aset: ${a.name} (ganti lewat pilihan di form top up).\nBulan yang sudah lewat, format 2026-11`);if(!m)return;
-  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)||m>=iso(new Date()).slice(0,7))return alert('Format bulan salah.');
-  const nilai=angka('Nilai di akhir bulan itu (Rp)','');if(nilai===null)return;
-  const md=angka('Total modal sampai bulan itu (Rp)','');if(md===null)return;
+  const m=prompt(`Asset: ${a.name} (change it with the selector in the top-up form).\nPast month, format 2026-11`);if(!m)return;
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)||m>=iso(new Date()).slice(0,7))return alert('Invalid month format.');
+  const nilai=angka('Value at the end of that month (Rp)','');if(nilai===null)return;
+  const md=angka('Total capital up to that month (Rp)','');if(md===null)return;
   const[y,b]=m.split('-');
   if(await cek(db.from('trade_log').upsert({tanggal:`${m}-${new Date(+y,+b,0).getDate()}`,aset_id:a.id,nilai,modal:md},{onConflict:'aset_id,tanggal'})))load();
 };
@@ -178,21 +186,22 @@ $('ejson').onclick=()=>{
 };
 $('exls').onclick=()=>{
   const wb=XLSX.utils.book_new(),sheet=(n,r)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r),n),nm=id=>A.find(a=>a.id===id)?.name;
-  sheet('Aset',A.map(a=>({Aset:a.name,Kategori:a.kategori,Nilai:a.nilai,Modal:modal(a)??'',ProfitLoss:modal(a)==null?'':a.nilai-modal(a)})));
-  sheet('Bulanan',bulanan());
-  sheet('Top up',T.map(t=>({Tanggal:t.tanggal,Aset:nm(t.aset_id),Nominal:t.nominal,Catatan:t.note||''})));
+  sheet('Assets',A.map(a=>({Asset:a.name,Category:a.kategori,Value:a.nilai,Capital:modal(a)??'',ProfitLoss:modal(a)==null?'':a.nilai-modal(a)})));
+  sheet('Monthly',bulanan());
+  sheet('Top up',T.map(t=>({Date:t.tanggal,Asset:nm(t.aset_id),Amount:t.nominal,Note:t.note||''})));
   XLSX.writeFile(wb,`wealthtrade-${iso(new Date())}.xlsx`);
 };
 $('ijson').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  let data;try{data=JSON.parse(await f.text())}catch{return alert('File bukan JSON yang valid.')}
-  if(data.app!=='wealthtrade'||!data.aset?.length)return alert('Ini bukan backup WealthTrade.');
-  if(!confirm('Ganti SEMUA data WealthTrade dengan isi backup ini?'))return;
+  let data;try{data=JSON.parse(await f.text())}catch{return alert('Not a valid JSON file.')}
+  if(data.app!=='wealthtrade'||!data.aset?.length)return alert('This is not a WealthTrade backup file.');
+  if(!confirm('Replace ALL WealthTrade data with this backup?'))return;
   const{error}=await db.rpc('impor_trade',{data});
-  if(error)return alert('Import gagal, data lama tetap aman: '+error.message);
-  await load();alert('Import berhasil.');
+  if(error)return alert('Import failed, existing data is safe: '+error.message);
+  await load();alert('Import successful.');
 };
-$('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Password salah.')};
+setInterval(()=>$('jam').textContent=new Date().toLocaleString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}).toUpperCase(),1000);
+$('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Wrong password.')};
 $('keluar').onclick=()=>db.auth.signOut();
 $('tgl').value=iso(new Date());
 db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -208,10 +217,10 @@ async function hargaBTC(){
     const{idr,idr_24h_change:c}=(await r.json()).bitcoin;
     document.getElementById('btcidr').textContent='Rp '+Math.round(idr).toLocaleString('id-ID');
     const el=document.getElementById('btcubah');el.className=c<0?'loss':'profit';
-    el.textContent=`${c<0?'▼':'▲'} ${Math.abs(c).toFixed(2)}% dalam 24 jam · CoinGecko, ${new Date().toLocaleTimeString('id-ID')}`;
+    el.textContent=`${c<0?'▼':'▲'} ${Math.abs(c).toFixed(2)}% in 24h · CoinGecko, ${new Date().toLocaleTimeString('en-GB')}`;
   }catch{
-    const el=document.getElementById('btcidr');if(el.textContent==='Memuat…')el.textContent='Belum bisa dimuat';
-    document.getElementById('btcubah').textContent='Gagal memperbarui, dicoba lagi sebentar.';
+    const el=document.getElementById('btcidr');if(el.textContent==='Loading…')el.textContent='Unavailable';
+    document.getElementById('btcubah').textContent='Update failed, retrying shortly.';
   }
 }
 hargaBTC();setInterval(hargaBTC,60000);
