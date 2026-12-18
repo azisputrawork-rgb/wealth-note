@@ -37,9 +37,11 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--amb)}
 body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 @media(max-width:900px){main{padding:8px}.layout{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
 .top b::before{background-image:url(/note2-192.png)}
+#mata{padding:3px 9px;line-height:1}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:20;background:#0d1424;border:1px solid var(--amb);max-height:210px;overflow:auto}.sug div{padding:6px 9px;cursor:pointer;border-bottom:1px solid var(--line)}.sug div:hover{background:#222b42}#note{width:100%}
 </style></head><body><main id="atas">
 <div class="owner"><strong>Financial records belonging to Azis Putra Setyawan</strong></div>
-<div class="top"><b>WealthNote</b><span id="jam"></span><a href="trade.html" style="color:var(--ink)">Open WealthTrade</a><div><span id="login"><input id="pw" type="password" placeholder="Edit password"> <button id="masuk" class="pri">Unlock edit mode</button></span><button id="keluar" class="adm">Lock</button></div></div>
+<div class="top"><b>WealthNote</b><span id="jam"></span><button id="mata" aria-label="Show or hide amounts" title="Show or hide amounts"></button><a href="trade.html" style="color:var(--ink)">Open WealthTrade</a><div><span id="login"><input id="pw" type="password" placeholder="Edit password"> <button id="masuk" class="pri">Unlock edit mode</button></span><button id="keluar" class="adm">Lock</button></div></div>
 <h1>Financial dashboard</h1>
 <div class="layout"><div class="col">
 <div class="tabs" id="per" style="margin:0"><button data-v="d">Daily</button><button data-v="w">Weekly</button><button data-v="m" class="on">Monthly</button><button data-v="y">Yearly</button></div>
@@ -54,7 +56,7 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 <div class="g"><input id="tgl" type="date"><input id="nom" type="number" min="1" inputmode="numeric" placeholder="Amount (Rp)">
 <select id="cat" aria-label="Category"></select>
 <select id="dari" aria-label="Wallet"></select><select id="ke" aria-label="Destination wallet" hidden></select>
-<input id="note" placeholder="Note"><button id="simpan" class="pri">Save transaction</button><button id="batal" hidden>Cancel edit</button></div><details id="kelola"><summary>Manage categories</summary><div id="klist"></div><div class="g"><input id="kbaru" placeholder="New category name"><button id="ktambah">Add category</button></div></details></section>
+<div style="position:relative;min-width:0"><input id="note" placeholder="Note" autocomplete="off"><div id="sug" class="sug" hidden></div></div><button id="simpan" class="pri">Save transaction</button><button id="batal" hidden>Cancel edit</button></div><details id="kelola"><summary>Manage categories</summary><div id="klist"></div><div class="g"><input id="kbaru" placeholder="New category name"><button id="ktambah">Add category</button></div></details></section>
 <section id="dompet"><h2>Wallet</h2><div id="wal"></div>
 <div class="g adm" style="margin-top:12px"><input id="wn" placeholder="New wallet name"><input id="ws" type="number" placeholder="Opening balance"><input id="wk" list="katlist" placeholder="Category (new allowed)"><datalist id="katlist"></datalist><button id="wadd" class="pri">Add wallet</button></div></section>
 </div></div>
@@ -74,7 +76,8 @@ const EMAIL = 'admin@wealthnote.app';
 
 const $=id=>document.getElementById(id), DASAR=['Cash','BTC','Dana Darurat','ETF SPY'], WARNA=['#ff9f1c','#38d6ff','#00d26a','#ff5fa2','#b388ff','#ffe14d','#4da3ff','#ff7b54'];
 let KAT=DASAR,S=[],editId=null;
-const rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+let sembunyi=false;try{sembunyi=localStorage.getItem('wn_hide')==='1'}catch{}
+const rp=n=>sembunyi?'Rp ••••••':'Rp '+Number(n).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let db,K=[],W=[],T=[],tipe='expense',per='m',lim=30,bar,pie,timer;
@@ -106,14 +109,14 @@ function render(){
   pie?.destroy();
   pie=new Chart($('pie'),{type:'doughnut',data:{labels:KAT,datasets:[{data:per_k,backgroundColor:C,borderWidth:2,borderColor:'#070b14'}]},
     options:{cutout:'66%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${rp(c.raw)} (${pct(c.raw)})`}}}}});
-  $('mid').innerHTML=`${(tot/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})}M<br><small>Total assets</small>`;
+  $('mid').innerHTML=`${sembunyi?'••':(tot/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+'M'}<br><small>Total assets</small>`;
   $('leg').innerHTML=KAT.map((k,i)=>`<div class="row"><i style="background:${C[i]}"></i><span>${k}<small>${rp(per_k[i])}</small></span><strong>${pct(per_k[i])}</strong></div>`).join('');
   const g={};
   T.forEach(t=>{if(t.tipe==='transfer')return;const k=key(t.tanggal);(g[k]??={income:0,expense:0})[t.tipe]+=t.nominal});
   const ks=Object.keys(g).sort(), last=ks.slice(-(per==='d'?30:12));
   bar?.destroy();
   const net=last.map(k=>g[k].income-g[k].expense);
-  bar=new Chart($('bar'),{type:'line',data:{labels:last,datasets:[['Income','#00d26a',last.map(k=>g[k].income)],['Expenses','#ff4d4d',last.map(k=>g[k].expense)],['Net','#ff9f1c',net]].map(([l,c,d])=>({label:l,data:d,borderColor:c,backgroundColor:c+'22',fill:l==='Net'?'origin':false,borderWidth:2,pointRadius:2,tension:.15,borderDash:l==='Net'?[5,4]:[]}))},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${rp(c.raw)}`}}},scales:{x:{grid:{color:'#252c3d'}},y:{grid:{color:'#252c3d'},ticks:{callback:v=>v/1e6+'M'}}}}});
+  bar=new Chart($('bar'),{type:'line',data:{labels:last,datasets:[['Income','#00d26a',last.map(k=>g[k].income)],['Expenses','#ff4d4d',last.map(k=>g[k].expense)],['Net','#ff9f1c',net]].map(([l,c,d])=>({label:l,data:d,borderColor:c,backgroundColor:c+'22',fill:l==='Net'?'origin':false,borderWidth:2,pointRadius:2,tension:.15,borderDash:l==='Net'?[5,4]:[]}))},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${rp(c.raw)}`}}},scales:{x:{grid:{color:'#252c3d'}},y:{grid:{color:'#252c3d'},ticks:{callback:v=>sembunyi?'':v/1e6+'M'}}}}});
   const now=key(iso(new Date())), done=ks.filter(k=>k<now), [a,b]=done.slice(-2);
   const cmp=(f,l)=>{const x=g[a][f],y=g[b][f];return `${l} ${y>x?'up':y<x?'down':'flat'}${x?' '+Math.abs((y-x)/x*100).toFixed(1)+'%':''}`};
   $('tren').textContent=b?`${b} vs ${a}: ${cmp('income','income')}, ${cmp('expense','expenses')}.`:'Not enough data to show a trend.';
@@ -233,6 +236,19 @@ $('klist').onclick=e=>{
   const name=prompt('Category name',k.name)?.trim();
   if(name&&name!==k.name)run(db.from('categories').update({name}).eq('id',k.id));
 };
+let usul=[];
+function sarankan(){
+  const q=$('note').value.trim().toLowerCase();
+  const sudah=new Set();usul=[];
+  if(q)for(const t of T){
+    const n=(t.note||'').trim();
+    if(t.tipe===tipe&&n&&!sudah.has(n.toLowerCase())&&n.toLowerCase().includes(q)&&n.toLowerCase()!==q){sudah.add(n.toLowerCase());usul.push(n);if(usul.length===8)break}
+  }
+  $('sug').innerHTML=usul.map((n,i)=>`<div data-i="${i}">${esc(n)}</div>`).join('');
+  $('sug').hidden=!usul.length;
+}
+$('note').oninput=sarankan;$('note').onfocus=sarankan;$('note').onblur=()=>setTimeout(()=>{$('sug').hidden=true},200);
+$('sug').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;$('note').value=usul[i];$('sug').hidden=true;$('note').focus()};
 function selesai(){editId=null;$('nom').value=$('note').value='';$('tgl').value=iso(new Date());$('batal').hidden=true;$('simpan').textContent='Save transaction'}
 $('batal').onclick=selesai;
 const pilih=(id,v)=>{if(![...$(id).options].some(o=>o.value===v))$(id).add(new Option(v,v));$(id).value=v};
@@ -283,6 +299,10 @@ document.body.addEventListener('click',e=>{
   f.click();
 });
 setInterval(()=>$('jam').textContent=new Date().toLocaleString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}).toUpperCase(),1000);
+const MATA=['<svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3.5"/></svg>','<svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><path d="M3 17L21 1"/></svg>'];
+const ikonMata=()=>{$('mata').innerHTML=MATA[sembunyi?1:0]};
+$('mata').onclick=()=>{sembunyi=!sembunyi;try{localStorage.setItem('wn_hide',sembunyi?'1':'')}catch{}ikonMata();render()};
+ikonMata();
 $('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Wrong password or account not created.')};
 $('keluar').onclick=()=>db.auth.signOut();
 $('tgl').value=iso(new Date());

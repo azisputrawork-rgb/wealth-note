@@ -37,9 +37,10 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--amb)}
 body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 @media(max-width:900px){main{padding:8px}.layout{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
 .top b::before{background-image:url(/trade2-192.png)}
+#mata{padding:3px 9px;line-height:1}
 </style></head><body><main>
 <div class="owner"><strong>Azis Putra Setyawan's investment portfolio</strong></div>
-<div class="top"><b>WealthTrade</b><span id="jam"></span><a href="index.html">Open WealthNote</a><div><span id="login"><input id="pw" type="password" placeholder="Edit password"> <button id="masuk" class="pri">Unlock edit mode</button></span><button id="keluar" class="adm">Lock</button></div></div>
+<div class="top"><b>WealthTrade</b><span id="jam"></span><button id="mata" aria-label="Show or hide amounts" title="Show or hide amounts"></button><a href="index.html">Open WealthNote</a><div><span id="login"><input id="pw" type="password" placeholder="Edit password"> <button id="masuk" class="pri">Unlock edit mode</button></span><button id="keluar" class="adm">Lock</button></div></div>
 <h1>DCA portfolio</h1>
 <div class="layout"><div class="col">
 <div class="hero"><small style="color:#fff">Current investment value</small><div id="total">Loading…</div><div id="pl"></div></div>
@@ -66,7 +67,9 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 const SUPABASE_URL = 'https://yfyyjolpkjaxmjwkctbo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_8mPni1GZSjKYGoSYzjVs-g_soJa2Wg-';
 const EMAIL='admin@wealthnote.app';
-const $=id=>document.getElementById(id), rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+const $=id=>document.getElementById(id), rp0=n=>0;
+let sembunyi=false;try{sembunyi=localStorage.getItem('wn_hide')==='1'}catch{}
+const rp=n=>sembunyi?'Rp ••••••':'Rp '+Number(n).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const buka=new Set();
@@ -103,7 +106,7 @@ function render(){
   const tg=[...new Set(L.map(l=>l.tanggal))],akhir={};
   const titik=tg.map(d=>{L.filter(l=>l.tanggal===d&&l.modal!=null).forEach(l=>akhir[l.aset_id]=l);const x=Object.values(akhir);return[x.reduce((s,l)=>s+l.nilai,0),x.reduce((s,l)=>s+l.modal,0)]});
   chart?.destroy();Chart.defaults.color='#8b93a7';Chart.defaults.font.family='IBM Plex Mono';
-  chart=new Chart($('grafik'),{type:'line',data:{labels:tg,datasets:[['Value','#ff9f1c'],['Capital','#38d6ff']].map(([l,c],i)=>({label:l,data:titik.map(p=>p[i]),borderColor:c,backgroundColor:c,tension:.25}))},options:{maintainAspectRatio:false,scales:{x:{grid:{color:'#252c3d'}},y:{grid:{color:'#252c3d'},ticks:{callback:v=>v/1e6+'M'}}}}});
+  chart=new Chart($('grafik'),{type:'line',data:{labels:tg,datasets:[['Value','#ff9f1c'],['Capital','#38d6ff']].map(([l,c],i)=>({label:l,data:titik.map(p=>p[i]),borderColor:c,backgroundColor:c,tension:.25}))},options:{maintainAspectRatio:false,scales:{x:{grid:{color:'#252c3d'}},y:{grid:{color:'#252c3d'},ticks:{callback:v=>sembunyi?'':v/1e6+'M'}}}}});
 }
 async function cek(q){const{error,data}=await q.select();if(error||!data.length){alert('Failed: '+(error?.message||'no access'));return false}return true}
 const angka=(judul,awal)=>{const x=prompt(judul,awal);if(x===null)return null;const s=x.replace(/[.\s]|Rp/g,'');if(/^\d+$/.test(s))return +s;alert('Numbers only.');return null};
@@ -199,6 +202,10 @@ $('ijson').onchange=async e=>{
   await load();alert('Import successful.');
 };
 setInterval(()=>$('jam').textContent=new Date().toLocaleString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}).toUpperCase(),1000);
+const MATA=['<svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3.5"/></svg>','<svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><path d="M3 17L21 1"/></svg>'];
+const ikonMata=()=>{$('mata').innerHTML=MATA[sembunyi?1:0]};
+$('mata').onclick=()=>{sembunyi=!sembunyi;try{localStorage.setItem('wn_hide',sembunyi?'1':'')}catch{}ikonMata();render()};
+ikonMata();
 $('masuk').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:EMAIL,password:$('pw').value});$('pw').value='';if(error)alert('Wrong password.')};
 $('keluar').onclick=()=>db.auth.signOut();
 $('tgl').value=iso(new Date());
