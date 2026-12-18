@@ -44,6 +44,7 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 <div class="top"><b>WealthNote</b><span id="jam"></span><button id="mata" aria-label="Show or hide amounts" title="Show or hide amounts"></button><a href="trade.html" style="color:var(--ink)">Open WealthTrade</a><div><span id="login"><input id="pw" type="password" placeholder="Edit password"> <button id="masuk" class="pri">Unlock edit mode</button></span><button id="keluar" class="adm">Lock</button></div></div>
 <h1>Financial dashboard</h1>
 <div class="layout"><div class="col">
+<section id="rta"><h2>Realtime Total Asset</h2><div id="rtabody">Loading…</div></section>
 <div class="tabs" id="per" style="margin:0"><button data-v="d">Daily</button><button data-v="w">Weekly</button><button data-v="m" class="on">Monthly</button><button data-v="y">Yearly</button></div>
 <section id="arus"><h2>Cash flow</h2><div style="height:300px"><canvas id="bar"></canvas></div><p id="tren"></p><details><summary>Data table</summary><div class="scroll"><table id="sum"></table></div></details></section>
 <div class="duo"><section><h2>Asset allocation</h2><div class="donut"><canvas id="pie"></canvas><div id="mid"></div></div><div id="leg"></div></section>
@@ -80,7 +81,7 @@ let sembunyi=false;try{sembunyi=localStorage.getItem('wn_hide')==='1'}catch{}
 const rp=n=>sembunyi?'Rp ••••••':'Rp '+Number(n).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let db,K=[],W=[],T=[],tipe='expense',per='m',lim=30,bar,pie,timer;
+let TA=[],TP=[],db,K=[],W=[],T=[],tipe='expense',per='m',lim=30,bar,pie,timer;
 const opt=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
 
 async function load(){
@@ -93,6 +94,8 @@ async function load(){
   if(e){$('total').textContent='Failed to load data';$('kat').textContent=e.message;return}
   K=(await db.from('categories').select()).data||[];
   S=(await db.from('saldo_log').select().order('tanggal')).data||[];
+  TA=(await db.from('trade_aset').select()).data||[];TP=[];
+  for(let i=0;;i+=1000){const r=await db.from('trade_topup').select().range(i,i+999);if(r.error||!r.data)break;TP.push(...r.data);if(r.data.length<1000)break}
   W=w.data;T=all;render();
 }
 const key=(t,p=per)=>{
@@ -132,7 +135,7 @@ function render(){
 
   $('wal').innerHTML=W.map(w=>`<div class="row" data-id="${w.id}"><b class="geser adm" title="Drag to reorder">⠿</b>${ikon(w)}<span>${esc(w.name)}<small>${esc(w.kategori)}</small></span><b>${rp(w.saldo)}</b><div class="adm"><button data-edit="${w.id}">Edit</button> <button data-del="${w.id}">Delete</button> <button data-logo="${w.id}">Logo</button></div></div>`).join('');
   for(const id of ['dari','ke']){const v=$(id).value;$(id).innerHTML=opt(W.map(w=>w.name));if(v)$(id).value=v}
-  cats();history();peringkat();bulanan();
+  cats();history();peringkat();bulanan();rta();
 }
 function cats(){
   const list=K.filter(k=>k.tipe===tipe).sort((a,b)=>a.name.localeCompare(b.name)),v=$('cat').value;
@@ -249,6 +252,14 @@ function sarankan(){
 }
 $('note').oninput=sarankan;$('note').onfocus=sarankan;$('note').onblur=()=>setTimeout(()=>{$('sug').hidden=true},200);
 $('sug').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;$('note').value=usul[i];$('sug').hidden=true;$('note').focus()};
+function rta(){
+  const tot=W.reduce((a,w)=>a+w.saldo,0),isi=TA.filter(a=>a.modal_awal!=null);
+  if(!TA.length){$('rtabody').innerHTML='<small>WealthTrade data not found. Set it up in WealthTrade first.</small>';return}
+  const modal=isi.reduce((s,a)=>s+a.modal_awal+TP.filter(t=>t.aset_id===a.id).reduce((x,t)=>x+t.nominal,0),0),pl=isi.reduce((s,a)=>s+a.nilai,0)-modal,tanda=pl<0?'−':'+';
+  $('rtabody').innerHTML=`<div class="row"><span>Total balance<small>from WealthNote wallets</small></span><b>${rp(tot)}</b></div>
+<div class="row"><span>WealthTrade ${pl<0?'loss':'profit'}<small>${isi.length} of ${TA.length} assets counted${isi.length<TA.length?', set capital for the rest':''}</small></span><b class="${pl<0?'loss':'profit'}">${tanda}${rp(Math.abs(pl))}${modal>0?` (${(pl/modal*100).toFixed(2)}%)`:''}</b></div>
+<div class="row" style="border:0"><span>Realtime Total Asset<small>updated ${new Date().toLocaleTimeString('en-GB')}</small></span><b style="font-size:clamp(20px,3vw,28px);color:var(--amb)">${rp(tot+pl)}</b></div>`;
+}
 function selesai(){editId=null;$('nom').value=$('note').value='';$('tgl').value=iso(new Date());$('batal').hidden=true;$('simpan').textContent='Save transaction'}
 $('batal').onclick=selesai;
 const pilih=(id,v)=>{if(![...$(id).options].some(o=>o.value===v))$(id).add(new Option(v,v));$(id).value=v};
