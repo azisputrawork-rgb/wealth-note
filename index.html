@@ -58,6 +58,9 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 <select id="cat" aria-label="Category"></select>
 <select id="dari" aria-label="Wallet"></select><select id="ke" aria-label="Destination wallet" hidden></select>
 <div style="position:relative;min-width:0"><input id="note" placeholder="Note" autocomplete="off"><div id="sug" class="sug" hidden></div></div><button id="simpan" class="pri">Save transaction</button><button id="batal" hidden>Cancel edit</button></div><details id="kelola"><summary>Manage categories</summary><div id="klist"></div><div class="g"><input id="kbaru" placeholder="New category name"><button id="ktambah">Add category</button></div></details></section>
+<section id="autodebet"><h2>Auto-debit</h2><div id="adlist"></div>
+<div class="g adm" style="margin-top:12px"><input id="adnama" placeholder="Name (e.g. Bank admin fee)"><input id="adnom" type="number" min="1" placeholder="Amount (Rp)"><input id="adhari" type="number" min="1" max="31" placeholder="Day of month (1-31)"><select id="adcat" aria-label="Category"></select><select id="adwal" aria-label="Wallet"></select><input id="adnote" placeholder="Note (optional)"><button id="adsimpan" class="pri">Save auto-debit</button><button id="adbatal" hidden>Cancel edit</button></div>
+<small>Runs automatically on that day each month (last day of the month if the day does not exist). New rules start from today.</small></section>
 <section id="dompet"><h2>Wallet</h2><div id="wal"></div>
 <div class="g adm" style="margin-top:12px"><input id="wn" placeholder="New wallet name"><input id="ws" type="number" placeholder="Opening balance"><input id="wk" list="katlist" placeholder="Category (new allowed)"><datalist id="katlist"></datalist><button id="wadd" class="pri">Add wallet</button></div></section>
 </div></div>
@@ -81,7 +84,7 @@ let sembunyi=false;try{sembunyi=localStorage.getItem('wn_hide')==='1'}catch{}
 const rp=n=>sembunyi?'Rp ••••••':'Rp '+Number(n).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let TA=[],TP=[],db,K=[],W=[],T=[],tipe='expense',per='m',lim=30,bar,pie,timer;
+let RC=[],adId=null,TA=[],TP=[],db,K=[],W=[],T=[],tipe='expense',per='m',lim=30,bar,pie,timer;
 const opt=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
 
 async function load(){
@@ -94,6 +97,7 @@ async function load(){
   if(e){$('total').textContent='Failed to load data';$('kat').textContent=e.message;return}
   K=(await db.from('categories').select()).data||[];
   S=(await db.from('saldo_log').select().order('tanggal')).data||[];
+  RC=(await db.from('recurring').select().order('id')).data||[];
   TA=(await db.from('trade_aset').select()).data||[];TP=[];
   for(let i=0;;i+=1000){const r=await db.from('trade_topup').select().range(i,i+999);if(r.error||!r.data)break;TP.push(...r.data);if(r.data.length<1000)break}
   W=w.data;T=all;render();
@@ -135,7 +139,7 @@ function render(){
 
   $('wal').innerHTML=W.map(w=>`<div class="row" data-id="${w.id}"><b class="geser adm" title="Drag to reorder">⠿</b>${ikon(w)}<span>${esc(w.name)}<small>${esc(w.kategori)}</small></span><b>${rp(w.saldo)}</b><div class="adm"><button data-edit="${w.id}">Edit</button> <button data-del="${w.id}">Delete</button> <button data-logo="${w.id}">Logo</button></div></div>`).join('');
   for(const id of ['dari','ke']){const v=$(id).value;$(id).innerHTML=opt(W.map(w=>w.name));if(v)$(id).value=v}
-  cats();history();peringkat();bulanan();rta();
+  cats();history();peringkat();bulanan();rta();autodebet();
 }
 function cats(){
   const list=K.filter(k=>k.tipe===tipe).sort((a,b)=>a.name.localeCompare(b.name)),v=$('cat').value;
@@ -260,6 +264,30 @@ function rta(){
 <div class="row"><span>WealthTrade ${pl<0?'loss':'profit'}<small>${isi.length} of ${TA.length} assets counted${isi.length<TA.length?', set capital for the rest':''}</small></span><b class="${pl<0?'loss':'profit'}">${tanda}${rp(Math.abs(pl))}${modal>0?` (${(pl/modal*100).toFixed(2)}%)`:''}</b></div>
 <div class="row" style="border:0"><span>Realtime Total Asset<small>updated ${new Date().toLocaleTimeString('en-GB')}</small></span><b style="font-size:clamp(20px,3vw,28px);color:var(--amb)">${rp(tot+pl)}</b></div>`;
 }
+const cocok=(dt,h)=>dt.getDate()===Math.min(h,new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate());
+const prox=r=>{for(let i=0;i<=62;i++){const dt=new Date();dt.setDate(dt.getDate()+i);if(cocok(dt,r.hari)&&iso(dt)>r.last_run)return iso(dt)}return '-'};
+function autodebet(){
+  const vc=$('adcat').value,vw=$('adwal').value;
+  $('adcat').innerHTML='<option value="">Category</option>'+opt(K.filter(k=>k.tipe==='expense').map(k=>k.name).sort());
+  $('adwal').innerHTML=opt(W.map(w=>w.name));
+  if(vc)$('adcat').value=vc;if(vw)$('adwal').value=vw;
+  $('adlist').innerHTML=RC.map(r=>`<div class="row"><span>${esc(r.nama)}<small>Day ${r.hari} each month, ${esc(r.wallet)}, ${esc(r.kategori||'')}${r.aktif?`, next ${prox(r)}`:', paused'}</small></span><b class="expense">${rp(r.nominal)}</b><div class="adm"><button data-ae="${r.id}">Edit</button> <button data-at="${r.id}">${r.aktif?'Pause':'Resume'}</button> <button data-ax="${r.id}">Delete</button></div></div>`).join('')||'<small>No auto-debit set up yet.</small>';
+}
+const adReset=()=>{adId=null;for(const i of ['adnama','adnom','adhari','adnote'])$(i).value='';$('adsimpan').textContent='Save auto-debit';$('adbatal').hidden=true};
+$('adbatal').onclick=adReset;
+$('adsimpan').onclick=async()=>{
+  const nominal=Math.round(+$('adnom').value),hari=Math.round(+$('adhari').value),nama=$('adnama').value.trim();
+  if(!nama||!(nominal>0)||!(hari>=1&&hari<=31)||!$('adcat').value||!$('adwal').value)return alert('Fill in name, amount, day (1-31), category, and wallet.');
+  const v={nama,nominal,hari,kategori:$('adcat').value,wallet:$('adwal').value,note:$('adnote').value};
+  if(await run(adId?db.from('recurring').update(v).eq('id',adId):db.from('recurring').insert(v)))adReset();
+};
+$('adlist').onclick=e=>{
+  const d=e.target.dataset,r=RC.find(x=>x.id==(d.ae||d.at||d.ax));if(!r)return;
+  if(d.ax){if(confirm(`Delete auto-debit "${r.nama}"? Past transactions stay.`))run(db.from('recurring').delete().eq('id',r.id));return}
+  if(d.at){run(db.from('recurring').update(r.aktif?{aktif:false}:{aktif:true,last_run:iso(new Date())}).eq('id',r.id));return}
+  adId=r.id;$('adnama').value=r.nama;$('adnom').value=r.nominal;$('adhari').value=r.hari;$('adnote').value=r.note||'';
+  pilih('adcat',r.kategori||'');pilih('adwal',r.wallet);$('adsimpan').textContent='Save changes';$('adbatal').hidden=false;$('adnama').focus();
+};
 function selesai(){editId=null;$('nom').value=$('note').value='';$('tgl').value=iso(new Date());$('batal').hidden=true;$('simpan').textContent='Save transaction'}
 $('batal').onclick=selesai;
 const pilih=(id,v)=>{if(![...$(id).options].some(o=>o.value===v))$(id).add(new Option(v,v));$(id).value=v};
@@ -323,6 +351,6 @@ else{
   db.auth.onAuthStateChange((_,s)=>document.body.classList.toggle('admin',s?.user.email===EMAIL));
   const reload=()=>{clearTimeout(timer);timer=setTimeout(load,400)};
   db.channel('live').on('postgres_changes',{event:'*',schema:'public'},reload).subscribe();
-  load();
+  db.rpc('jalankan_autodebet').then(load,load);
 }
 </script></body></html>
