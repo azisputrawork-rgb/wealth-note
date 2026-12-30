@@ -249,7 +249,7 @@ function sarankan(){
   const sudah=new Set();usul=[];
   if(q)for(const t of T){
     const n=(t.note||'').trim();
-    if(t.tipe===tipe&&n&&!sudah.has(n.toLowerCase())&&n.toLowerCase().includes(q)&&n.toLowerCase()!==q){sudah.add(n.toLowerCase());usul.push(n);if(usul.length===8)break}
+    if(n&&!sudah.has(n.toLowerCase())&&n.toLowerCase().includes(q)&&n.toLowerCase()!==q){sudah.add(n.toLowerCase());usul.push(n);if(usul.length===8)break}
   }
   $('sug').innerHTML=usul.map((n,i)=>`<div data-i="${i}">${esc(n)}</div>`).join('');
   $('sug').hidden=!usul.length;
