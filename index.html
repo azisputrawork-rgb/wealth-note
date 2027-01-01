@@ -56,7 +56,7 @@ body:not(.admin) .adm{display:none!important}body.admin #login{display:none}
 <div class="tabs" id="tipe"><button data-v="expense" class="on">Expenses</button><button data-v="income">Income</button><button data-v="transfer">Transfer</button></div>
 <div class="g"><input id="tgl" type="date"><input id="nom" type="number" min="1" inputmode="numeric" placeholder="Amount (Rp)">
 <select id="cat" aria-label="Category"></select>
-<select id="dari" aria-label="Wallet"></select><select id="ke" aria-label="Destination wallet" hidden></select>
+<select id="dari" aria-label="Wallet"></select><select id="ke" aria-label="Destination wallet" hidden></select><input id="fee" type="number" min="0" inputmode="numeric" placeholder="Admin fee (Rp, optional)" hidden>
 <div style="position:relative;min-width:0"><input id="note" placeholder="Note" autocomplete="off"><div id="sug" class="sug" hidden></div></div><button id="simpan" class="pri">Save transaction</button><button id="batal" hidden>Cancel edit</button></div><details id="kelola"><summary>Manage categories</summary><div id="klist"></div><div class="g"><input id="kbaru" placeholder="New category name"><button id="ktambah">Add category</button></div></details></section>
 <section id="autodebet"><h2>Auto-debit</h2><div id="adlist"></div>
 <div class="g adm" style="margin-top:12px"><input id="adnama" placeholder="Name (e.g. Bank admin fee)"><input id="adnom" type="number" min="1" placeholder="Amount (Rp)"><input id="adhari" type="number" min="1" max="31" placeholder="Day of month (1-31)"><select id="adcat" aria-label="Category"></select><select id="adwal" aria-label="Wallet"></select><input id="adnote" placeholder="Note (optional)"><button id="adsimpan" class="pri">Save auto-debit</button><button id="adbatal" hidden>Cancel edit</button></div>
@@ -169,7 +169,7 @@ async function run(q){const{error,data}=await q.select();if(error||!data.length)
 for(const id of ['tipe','per'])$(id).onclick=e=>{
   const v=e.target.dataset.v;if(!v)return;
   [...$(id).children].forEach(b=>b.classList.toggle('on',b===e.target));
-  if(id==='per'){per=v;render()}else{tipe=v;$('cat').value='';$('cat').hidden=v==='transfer';$('ke').hidden=v!=='transfer';cats()}
+  if(id==='per'){per=v;render()}else{tipe=v;$('cat').value='';$('cat').hidden=v==='transfer';$('ke').hidden=v!=='transfer';$('fee').hidden=v!=='transfer'||editId!==null;cats()}
 };
 $('simpan').onclick=async()=>{
   const n=Math.round(+$('nom').value),tr=tipe==='transfer',k=$('cat').value.trim();
@@ -178,7 +178,15 @@ $('simpan').onclick=async()=>{
   $('simpan').disabled=true;
   const isi={tanggal:$('tgl').value,tipe,nominal:n,kategori:tr?null:k,wallet:$('dari').value,tujuan:tr?$('ke').value:null,note:$('note').value};
   if(editId){const{error}=await db.rpc('edit_transaksi',{p_id:editId,p:isi});if(error)alert('Failed: '+error.message);else{selesai();await load()}}
-  else if(await run(db.from('transactions').insert(isi)))$('nom').value=$('note').value='';
+  else{
+    const fee=tr?Math.round(+$('fee').value||0):0,baris=[isi];
+    if(fee>0){
+      const ada=K.find(c=>c.tipe==='expense'&&/admin/i.test(c.name)),kat=ada?ada.name:'Admin Fee';
+      if(!ada)await db.from('categories').insert({tipe:'expense',name:kat});
+      baris.push({tanggal:isi.tanggal,tipe:'expense',nominal:fee,kategori:kat,wallet:isi.wallet,tujuan:null,note:'Admin fee: transfer to '+isi.tujuan});
+    }
+    if(await run(db.from('transactions').insert(baris)))$('nom').value=$('note').value=$('fee').value='';
+  }
   $('simpan').disabled=false;
 };
 $('wadd').onclick=async()=>{const name=$('wn').value.trim();if(name&&await run(db.from('wallets').insert({name,saldo:Math.round(+$('ws').value),kategori:$('wk').value})))$('wn').value=$('ws').value=''};
@@ -288,7 +296,7 @@ $('adlist').onclick=e=>{
   adId=r.id;$('adnama').value=r.nama;$('adnom').value=r.nominal;$('adhari').value=r.hari;$('adnote').value=r.note||'';
   pilih('adcat',r.kategori||'');pilih('adwal',r.wallet);$('adsimpan').textContent='Save changes';$('adbatal').hidden=false;$('adnama').focus();
 };
-function selesai(){editId=null;$('nom').value=$('note').value='';$('tgl').value=iso(new Date());$('batal').hidden=true;$('simpan').textContent='Save transaction'}
+function selesai(){editId=null;$('fee').value='';$('fee').hidden=tipe!=='transfer';$('nom').value=$('note').value='';$('tgl').value=iso(new Date());$('batal').hidden=true;$('simpan').textContent='Save transaction'}
 $('batal').onclick=selesai;
 const pilih=(id,v)=>{if(![...$(id).options].some(o=>o.value===v))$(id).add(new Option(v,v));$(id).value=v};
 $('his').onclick=e=>{
@@ -296,7 +304,7 @@ $('his').onclick=e=>{
   $('tipe').querySelector(`[data-v="${t.tipe}"]`).click();
   editId=t.id;$('tgl').value=t.tanggal;$('nom').value=t.nominal;$('note').value=t.note||'';
   pilih('dari',t.wallet);if(t.tujuan)pilih('ke',t.tujuan);if(t.kategori)pilih('cat',t.kategori);
-  $('batal').hidden=false;$('simpan').textContent='Save changes';$('tipe').scrollIntoView();
+  $('batal').hidden=false;$('fee').hidden=true;$('simpan').textContent='Save changes';$('tipe').scrollIntoView();
 };
 function bulanan(){
   const bln=new Set([...T.map(t=>t.tanggal.slice(0,7)),...S.map(x=>x.tanggal.slice(0,7)),iso(new Date()).slice(0,7)]);
